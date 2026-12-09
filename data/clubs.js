@@ -1,0 +1,382 @@
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+/* ===== DATOS ===== */
+const RAW=`Real Madrid|RMA|España|LaLiga|92,90,87|#fff,#d8d8e8,0|#1c1f3a,#f5c518,0
+FC Barcelona|BAR|España|LaLiga|90,89,84|#a50044,#004d98,1|#f4d03f,#222,0
+Atlético de Madrid|ATM|España|LaLiga|84,85,87|#e5252b,#fff,1|#1b2a6b,#e5252b,0
+Sevilla|SEV|España|LaLiga|78,78,77|#fff,#d4141c,0|#111,#d4141c,0
+Valencia|VAL|España|LaLiga|74,75,74|#fff,#111,0|#f58a07,#111,0
+Manchester City|MCI|Inglaterra|Premier|93,92,88|#6cabdd,#fff,0|#5a1b6b,#f5c518,0
+Manchester United|MUN|Inglaterra|Premier|80,79,77|#da291c,#111,0|#fff,#111,0
+Liverpool|LIV|Inglaterra|Premier|90,88,86|#c8102e,#fff,0|#1f2a44,#f5c518,0
+Arsenal|ARS|Inglaterra|Premier|88,87,88|#e4122b,#fff,0|#f5c518,#1f2a44,0
+Chelsea|CHE|Inglaterra|Premier|82,83,80|#034694,#fff,0|#f5c518,#111,0
+Juventus|JUV|Italia|Serie A|82,82,86|#fff,#111,1|#1f2a44,#f5c518,0
+AC Milan|MIL|Italia|Serie A|83,82,81|#e4001b,#111,1|#fff,#e4001b,0
+Inter de Milán|INT|Italia|Serie A|86,85,87|#0a3a8a,#111,1|#fff,#0a3a8a,0
+Napoli|NAP|Italia|Serie A|82,81,80|#12a0d7,#fff,0|#fff,#12a0d7,0
+Roma|ROM|Italia|Serie A|78,78,79|#8e1f2f,#f0bc42,0|#fff,#8e1f2f,0
+Bayern Múnich|BAY|Alemania|Bundesliga|93,89,85|#dc052d,#fff,0|#1f2a44,#dc052d,0
+Borussia Dortmund|BVB|Alemania|Bundesliga|85,81,76|#fde100,#111,0|#111,#fde100,0
+Bayer Leverkusen|B04|Alemania|Bundesliga|86,85,80|#e32221,#111,0|#111,#e32221,0
+Boca Juniors|BOC|Argentina|Liga Arg.|74,73,75|#0b2e7b,#f5c518,4|#f5c518,#0b2e7b,0
+River Plate|RIV|Argentina|Liga Arg.|77,76,74|#fff,#e31b23,2|#111,#e31b23,0
+Racing Club|RAC|Argentina|Liga Arg.|72,72,71|#7fc9ee,#fff,1|#fff,#7fc9ee,0
+Independiente|IND|Argentina|Liga Arg.|70,70,70|#d4141c,#fff,0|#fff,#d4141c,0
+PSG|PSG|Francia|Ligue 1|90,86,82|#0a1f5c,#d4141c,5|#fff,#0a1f5c,0
+Ajax|AJX|Países Bajos|Eredivisie|76,77,73|#fff,#d4141c,5|#1f2a44,#6cabdd,0
+Benfica|BEN|Portugal|Primeira|79,78,78|#e31b23,#fff,0|#fff,#e31b23,0
+Flamengo|FLA|Brasil|Brasileirão|78,77,75|#d4141c,#111,4|#fff,#d4141c,0
+Tottenham|TOT|Inglaterra|Premier|84,83,80|#fff,#132257,0|#1f2a44,#fff,0
+Athletic Club|ATH|España|LaLiga|77,77,77|#e5252b,#fff,1|#111,#e5252b,0
+Lazio|LAZ|Italia|Serie A|76,76,75|#87ceeb,#fff,0|#fff,#87ceeb,0
+Porto|POR|Portugal|Primeira|77,77,78|#0b3d91,#fff,1|#fff,#0b3d91,0
+Sporting CP|SCP|Portugal|Primeira|76,76,76|#0a7a3d,#fff,4|#fff,#0a7a3d,0
+Palmeiras|PAL|Brasil|Brasileirão|77,76,76|#0a7a3d,#fff,0|#fff,#0a7a3d,0
+Santos|SAN|Brasil|Brasileirão|79,78,75|#fff,#111,0|#111,#fff,0
+São Paulo|SAO|Brasil|Brasileirão|78,78,77|#fff,#e0202a,1|#e0202a,#111,0
+Corinthians|COR|Brasil|Brasileirão|77,78,78|#fff,#111,0|#111,#fff,0
+Fluminense|FLU|Brasil|Brasileirão|78,78,77|#7a0a2b,#0a7a3a,1|#fff,#7a0a2b,0
+Atlético Mineiro|CAM|Brasil|Brasileirão|79,77,76|#111,#fff,1|#fff,#111,0
+Grêmio|GRE|Brasil|Brasileirão|77,76,76|#0a8fd8,#111,1|#111,#0a8fd8,0
+Botafogo|BOT|Brasil|Brasileirão|78,77,76|#111,#fff,1|#fff,#111,0
+Internacional|INR|Brasil|Brasileirão|77,77,76|#e0202a,#fff,0|#fff,#e0202a,0
+Peñarol|PEN|Uruguay|Liga Uru.|76,75,75|#f7d417,#111,1|#111,#f7d417,0
+Nacional|NAC|Uruguay|Liga Uru.|75,74,75|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Colo-Colo|COL|Chile|Liga Chi.|74,73,74|#fff,#111,0|#111,#fff,0
+Universidad de Chile|UCH|Chile|Liga Chi.|73,72,72|#1b3f9b,#e0202a,0|#fff,#1b3f9b,0
+Atlético Nacional|ANA|Colombia|Liga Col.|75,74,74|#fff,#0a7a3a,1|#0a7a3a,#fff,0
+Millonarios|MLL|Colombia|Liga Col.|73,73,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+LDU Quito|LDU|Ecuador|Liga Ecu.|72,72,72|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Barcelona SC|BSC|Ecuador|Liga Ecu.|71,70,71|#f7d417,#111,0|#111,#f7d417,0
+Olimpia|OLI|Paraguay|Liga Par.|72,71,72|#fff,#111,1|#111,#fff,0
+Cerro Porteño|CER|Paraguay|Liga Par.|71,70,71|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0
+Alianza Lima|ALI|Perú|Liga Per.|70,69,69|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Universitario|UNI|Perú|Liga Per.|70,69,70|#fff,#e8c34f,0|#e8c34f,#111,0
+San Lorenzo|SLO|Argentina|Liga Arg.|74,73,73|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0
+Estudiantes|EST|Argentina|Liga Arg.|75,74,74|#fff,#e0202a,1|#e0202a,#fff,0
+Vélez Sarsfield|VEL|Argentina|Liga Arg.|75,74,74|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Celtic|CEL|Escocia|Premiership|73,72,72|#0a7a3a,#fff,1|#fff,#0a7a3a,0
+Galatasaray|GAL|Turquía|Süper Lig|75,74,73|#e0202a,#f7d417,1|#f7d417,#e0202a,0
+Olympique de Marsella|OLM|Francia|Ligue 1|75,74,73|#fff,#0a8fd8,0|#0a8fd8,#fff,0
+Mónaco|MON|Francia|Ligue 1|74,74,72|#e0202a,#fff,1|#fff,#e0202a,0
+PSV|PSV|Países Bajos|Eredivisie|76,75,74|#e0202a,#fff,1|#fff,#e0202a,0
+Feyenoord|FEY|Países Bajos|Eredivisie|75,74,73|#e0202a,#fff,0|#111,#e0202a,0
+Atalanta|ATA|Italia|Serie A|79,78,76|#1b3f9b,#111,1|#fff,#1b3f9b,0
+Villarreal|VIL|España|LaLiga|75,75,74|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+Newcastle|NEW|Inglaterra|Premier|78,77,76|#fff,#111,1|#111,#0a8fd8,0
+Aston Villa|AVL|Inglaterra|Premier|78,77,76|#7a0a2b,#0a8fd8,0|#fff,#7a0a2b,0
+West Ham|WHU|Inglaterra|Premier|77,77,76|#7a263a,#1bb1e7,0|#fff,#7a263a,0
+Brighton|BHA|Inglaterra|Premier|76,77,74|#0057b8,#fff,1|#f5c518,#111,0
+Crystal Palace|CRY|Inglaterra|Premier|75,75,75|#1b458f,#c4122e,1|#fff,#1b458f,0
+Everton|EVE|Inglaterra|Premier|73,73,74|#003399,#fff,0|#f5c518,#003399,0
+Real Sociedad|RSO|España|LaLiga|79,79,78|#0b4fa0,#fff,1|#fff,#0b4fa0,0
+Real Betis|BET|España|LaLiga|77,77,75|#0bb363,#fff,1|#fff,#0bb363,0
+Celta de Vigo|RCV|España|LaLiga|74,73,72|#8ac3ee,#fff,0|#fff,#8ac3ee,0
+Osasuna|OSA|España|LaLiga|72,72,73|#d91a21,#0a1d4a,0|#0a1d4a,#d91a21,0
+Girona|GIR|España|LaLiga|75,74,72|#e30613,#fff,1|#fff,#e30613,0
+Fiorentina|FIO|Italia|Serie A|75,74,73|#6a2a8a,#fff,0|#fff,#6a2a8a,0
+Bologna|BOL|Italia|Serie A|74,73,72|#a51c30,#1b3f9b,1|#fff,#a51c30,0
+Torino|TOR|Italia|Serie A|72,72,72|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Udinese|UDI|Italia|Serie A|72,71,71|#fff,#111,1|#111,#fff,0
+Génova|GEN|Italia|Serie A|71,71,71|#a51c30,#1b3f9b,1|#fff,#a51c30,0
+Vasco da Gama|VAS|Brasil|Brasileirão|75,74,73|#fff,#111,1|#111,#fff,0
+Cruzeiro|CRU|Brasil|Brasileirão|75,74,73|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Lanús|LAN|Argentina|Liga Arg.|71,71,71|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Talleres|TAL|Argentina|Liga Arg.|71,70,71|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Rosario Central|ROC|Argentina|Liga Arg.|72,71,71|#f7d417,#1b3f9b,1|#1b3f9b,#f7d417,0
+Newell's Old Boys|NEL|Argentina|Liga Arg.|71,70,70|#e0202a,#111,1|#111,#e0202a,0
+Argentinos Juniors|ARJ|Argentina|Liga Arg.|70,70,70|#e0202a,#fff,1|#fff,#e0202a,0
+RB Leipzig|RBL|Alemania|Bundesliga|83,82,81|#fff,#e0202a,0|#e0202a,#fff,0
+Eintracht Fráncfort|SGE|Alemania|Bundesliga|79,78,77|#111,#e0202a,0|#e0202a,#111,0
+VfB Stuttgart|STU|Alemania|Bundesliga|80,79,78|#fff,#e0202a,0|#e0202a,#fff,0
+VfL Wolfsburg|WOB|Alemania|Bundesliga|75,74,73|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Borussia Mönchengladbach|BMG|Alemania|Bundesliga|76,75,74|#fff,#0a7a3a,0|#0a7a3a,#fff,0
+Werder Bremen|SVW|Alemania|Bundesliga|74,73,72|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+SC Friburgo|SCF|Alemania|Bundesliga|76,75,74|#e0202a,#111,0|#111,#e0202a,0
+TSG Hoffenheim|TSG|Alemania|Bundesliga|75,74,73|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Unión Berlín|FCU|Alemania|Bundesliga|73,72,71|#e0202a,#fff,0|#fff,#e0202a,0
+Olympique de Lyon|OLY|Francia|Ligue 1|78,77,76|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Lille|LIL|Francia|Ligue 1|77,76,75|#e0202a,#1b3f9b,0|#1b3f9b,#e0202a,0
+Niza|NIC|Francia|Ligue 1|75,74,73|#e0202a,#111,0|#111,#e0202a,0
+Lens|LEN|Francia|Ligue 1|76,75,74|#f7d417,#e0202a,0|#e0202a,#f7d417,0
+Rennes|REN|Francia|Ligue 1|76,75,74|#e0202a,#111,0|#111,#e0202a,0
+Estrasburgo|STR|Francia|Ligue 1|72,71,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Nantes|NAN|Francia|Ligue 1|72,71,70|#f7d417,#0a7a3a,0|#0a7a3a,#f7d417,0
+Toulouse|TOU|Francia|Ligue 1|72,71,70|#6a2a8a,#fff,0|#fff,#6a2a8a,0
+Brest|BRE|Francia|Ligue 1|72,71,70|#e0202a,#fff,0|#fff,#e0202a,0
+Leeds United|LEE|Inglaterra|Premier|74,73,72|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Leicester City|LEI|Inglaterra|Championship|73,72,71|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Southampton|SOU|Inglaterra|Championship|72,71,70|#e0202a,#fff,0|#fff,#e0202a,0
+Sunderland|SUN|Inglaterra|Premier|72,71,70|#e0202a,#fff,1|#fff,#e0202a,0
+Burnley|BUR|Inglaterra|Premier|72,71,70|#7a0a2b,#1b3f9b,0|#1b3f9b,#7a0a2b,0
+Norwich City|NOR|Inglaterra|Championship|70,69,68|#f7d417,#0a7a3a,0|#0a7a3a,#f7d417,0
+Sheffield United|SHU|Inglaterra|Championship|70,69,68|#e0202a,#fff,0|#fff,#e0202a,0
+Middlesbrough|MID|Inglaterra|Championship|70,69,68|#e0202a,#fff,0|#fff,#e0202a,0
+Watford|WAT|Inglaterra|Championship|69,68,67|#f7d417,#111,0|#111,#f7d417,0
+West Bromwich Albion|WBA|Inglaterra|Championship|70,69,68|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Swansea City|SWA|Inglaterra|Championship|69,68,67|#fff,#111,0|#111,#fff,0
+Coventry City|COV|Inglaterra|Championship|69,68,67|#0a8fd8,#fff,0|#fff,#0a8fd8,0
+Almería|ALM|España|Segunda|71,70,69|#e0202a,#fff,0|#fff,#e0202a,0
+Cádiz|CAD|España|Segunda|69,68,67|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+Elche|ELC|España|LaLiga|71,70,69|#fff,#0a7a3a,4|#0a7a3a,#fff,0
+Granada|GRA|España|Segunda|70,69,68|#e0202a,#fff,0|#fff,#e0202a,0
+Levante|LEV|España|LaLiga|71,70,70|#e0202a,#1b3f9b,1|#1b3f9b,#e0202a,0
+Real Oviedo|OVI|España|LaLiga|70,70,69|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Real Zaragoza|ZAR|España|Segunda|69,68,67|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Sporting de Gijón|SPG|España|Segunda|69,68,67|#e0202a,#fff,0|#fff,#e0202a,0
+Racing de Santander|RSA|España|Segunda|68,67,66|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Deportivo La Coruña|DEP|España|Segunda|69,68,67|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Málaga|MAL|España|Segunda|69,68,67|#0a8fd8,#fff,0|#fff,#0a8fd8,0
+Eibar|EIB|España|Segunda|68,67,66|#1b3f9b,#7a0a2b,0|#7a0a2b,#1b3f9b,0
+Parma|PAR|Italia|Serie A|72,71,70|#fff,#f7d417,0|#f7d417,#fff,0
+Palermo|PLM|Italia|Serie B|71,70,69|#6a2a8a,#fff,0|#fff,#6a2a8a,0
+Sampdoria|SAM|Italia|Serie B|71,70,69|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Venezia|VEN|Italia|Serie B|70,69,68|#0a7a3a,#111,0|#111,#0a7a3a,0
+Cremonese|CRE|Italia|Serie A|71,70,69|#e0202a,#888,1|#fff,#e0202a,0
+Spezia|SPE|Italia|Serie B|68,67,66|#fff,#111,0|#111,#fff,0
+Bari|BRI|Italia|Serie B|69,68,67|#fff,#e0202a,0|#e0202a,#fff,0
+Pisa|PIS|Italia|Serie A|70,70,69|#1b3f9b,#111,1|#111,#1b3f9b,0
+Cesena|CES|Italia|Serie B|67,66,65|#fff,#111,0|#111,#fff,0
+Modena|MOD|Italia|Serie B|67,66,65|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+Brescia|BRS|Italia|Serie B|68,67,66|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Frosinone|FRO|Italia|Serie B|67,66,65|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+Hamburgo|HSV|Alemania|Bundesliga|73,72,71|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Schalke 04|S04|Alemania|2. Bundesliga|72,71,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Hannover 96|H96|Alemania|2. Bundesliga|69,68,67|#0a7a3a,#111,0|#111,#0a7a3a,0
+Hertha Berlín|BH1|Alemania|2. Bundesliga|70,69,68|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Fortuna Düsseldorf|F95|Alemania|2. Bundesliga|69,68,67|#e0202a,#fff,0|#fff,#e0202a,0
+Colonia|KOE|Alemania|Bundesliga|72,71,70|#fff,#e0202a,0|#e0202a,#fff,0
+Núremberg|FCN|Alemania|2. Bundesliga|68,67,66|#e0202a,#111,0|#111,#e0202a,0
+Karlsruher SC|KSC|Alemania|2. Bundesliga|67,66,65|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Kaiserslautern|FCK|Alemania|2. Bundesliga|68,67,66|#e0202a,#fff,0|#fff,#e0202a,0
+St. Pauli|STP|Alemania|Bundesliga|71,70,70|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Paderborn|SC1|Alemania|2. Bundesliga|67,66,65|#1b3f9b,#111,0|#111,#1b3f9b,0
+Magdeburgo|MAG|Alemania|2. Bundesliga|67,66,65|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Saint-Étienne|STE|Francia|Ligue 1|72,71,70|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Burdeos|BOR|Francia|Ligue 2|70,69,68|#1c2a4a,#fff,0|#fff,#1c2a4a,0
+Metz|MET|Francia|Ligue 1|71,70,69|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Auxerre|AUX|Francia|Ligue 1|72,71,70|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Angers|ANG|Francia|Ligue 1|70,70,69|#111,#fff,1|#fff,#111,0
+Le Havre|HAV|Francia|Ligue 1|70,69,69|#0a8fd8,#1b3f9b,0|#1b3f9b,#0a8fd8,0
+Lorient|LOR|Francia|Ligue 1|71,70,69|#f28c28,#111,0|#fff,#f28c28,0
+Montpellier|MTP|Francia|Ligue 2|69,68,67|#1b3f9b,#f28c28,0|#f28c28,#1b3f9b,0
+Caen|CAE|Francia|Ligue 2|67,66,65|#1b3f9b,#0a8fd8,0|#fff,#1b3f9b,0
+Guingamp|GUI|Francia|Ligue 2|67,66,65|#e0202a,#111,0|#111,#e0202a,0
+Troyes|TRO|Francia|Ligue 2|67,66,65|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Amiens|AMI|Francia|Ligue 2|66,65,64|#fff,#111,0|#111,#fff,0
+Bahia|BAH|Brasil|Brasileirão|75,74,73|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0
+Fortaleza|FOR|Brasil|Brasileirão|75,74,73|#1b3f9b,#e0202a,4|#fff,#1b3f9b,0
+Athletico Paranaense|CAP|Brasil|Série B Brasil|74,73,73|#e0202a,#111,2|#fff,#e0202a,0
+RB Bragantino|RBB|Brasil|Brasileirão|74,73,72|#fff,#e0202a,0|#111,#fff,0
+Vitória|VIT|Brasil|Brasileirão|72,71,71|#e0202a,#111,4|#fff,#e0202a,0
+Juventude|ECJ|Brasil|Brasileirão|71,70,70|#0a7a3a,#fff,1|#fff,#0a7a3a,0
+Criciúma|CRI|Brasil|Série B Brasil|70,69,69|#f7d417,#111,4|#fff,#111,0
+Goiás|GOI|Brasil|Série B Brasil|70,70,69|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Coritiba|CTB|Brasil|Série B Brasil|71,70,70|#0a7a3a,#fff,4|#fff,#0a7a3a,0
+Sport Recife|SPT|Brasil|Brasileirão|72,71,70|#e0202a,#111,4|#fff,#e0202a,0
+Ceará|CEA|Brasil|Brasileirão|71,70,70|#111,#fff,1|#fff,#111,0
+América-MG|AMG|Brasil|Série B Brasil|70,69,69|#0a7a3a,#111,1|#fff,#0a7a3a,0
+Huracán|HUR|Argentina|Liga Arg.|72,71,71|#fff,#e0202a,0|#e0202a,#fff,0
+Godoy Cruz|GOD|Argentina|Liga Arg.|72,71,71|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Defensa y Justicia|DYJ|Argentina|Liga Arg.|72,71,70|#0a7a3a,#f7d417,0|#f7d417,#0a7a3a,0
+Gimnasia LP|GEL|Argentina|Liga Arg.|71,70,70|#fff,#1b3f9b,4|#1b3f9b,#fff,0
+Belgrano|BEL|Argentina|Liga Arg.|71,70,70|#7fc9ee,#fff,0|#111,#7fc9ee,0
+Banfield|BAN|Argentina|Liga Arg.|70,70,69|#0a7a3a,#fff,2|#fff,#0a7a3a,0
+Tigre|TIG|Argentina|Primera Nac.|69,68,68|#1b3f9b,#e0202a,4|#fff,#1b3f9b,0
+Platense|PLA|Argentina|Liga Arg.|71,70,70|#fff,#6b4226,4|#6b4226,#fff,0
+Atlético Tucumán|ATT|Argentina|Primera Nac.|69,68,68|#7fc9ee,#fff,1|#111,#7fc9ee,0
+Unión|UNN|Argentina|Liga Arg.|71,70,70|#e0202a,#fff,1|#111,#e0202a,0
+Instituto|INS|Argentina|Primera Nac.|68,68,67|#e0202a,#fff,1|#fff,#e0202a,0
+Colón|CLN|Argentina|Primera Nac.|69,68,68|#e0202a,#111,3|#fff,#e0202a,0
+AZ Alkmaar|AZA|Países Bajos|Eredivisie|74,73,72|#e0202a,#fff,0|#111,#e0202a,0
+FC Twente|TWE|Países Bajos|Eredivisie|73,73,72|#e0202a,#fff,0|#fff,#e0202a,0
+FC Utrecht|UTR|Países Bajos|Eredivisie|71,71,70|#e0202a,#fff,2|#fff,#e0202a,0
+SC Braga|BRA|Portugal|Primeira|75,74,73|#e0202a,#fff,0|#fff,#e0202a,0
+Vitória SC|VSC|Portugal|Primeira|72,72,71|#fff,#111,0|#111,#fff,0
+Famalicão|FAM|Portugal|Primeira|70,70,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Rangers|RAN|Escocia|Premiership|73,72,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Hearts|HEA|Escocia|Premiership|69,69,68|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Aberdeen|ABE|Escocia|Premiership|69,68,68|#e0202a,#fff,0|#fff,#e0202a,0
+Fenerbahçe|FEN|Turquía|Süper Lig|76,75,74|#f7d417,#1b3f9b,1|#fff,#1b3f9b,0
+Beşiktaş|BES|Turquía|Süper Lig|74,73,72|#111,#fff,1|#fff,#111,0
+Trabzonspor|TRA|Turquía|Süper Lig|72,72,71|#7a0a2b,#7fc9ee,1|#fff,#7a0a2b,0
+Defensor Sporting|DFS|Uruguay|Liga Uru.|71,70,70|#6a2a8a,#fff,0|#fff,#6a2a8a,0
+Danubio|DAN|Uruguay|Liga Uru.|70,69,69|#fff,#111,2|#111,#fff,0
+Universidad Católica|UCA|Chile|Liga Chi.|72,72,71|#fff,#1b3f9b,4|#1b3f9b,#fff,0
+Palestino|PLS|Chile|Liga Chi.|70,70,69|#fff,#0a7a3a,1|#0a7a3a,#e0202a,0
+América de Cali|AMC|Colombia|Liga Col.|72,71,71|#e0202a,#fff,0|#fff,#e0202a,0
+Junior|JUN|Colombia|Liga Col.|72,71,70|#e0202a,#fff,1|#1b3f9b,#fff,0
+Independiente del Valle|IDV|Ecuador|Liga Ecu.|74,73,72|#1b3f9b,#111,1|#ff4d8d,#111,0
+Emelec|EME|Ecuador|Liga Ecu.|70,70,70|#1b3f9b,#fff,2|#fff,#1b3f9b,0
+Libertad|LIB|Paraguay|Liga Par.|72,71,71|#111,#fff,1|#fff,#111,0
+Guaraní|GUA|Paraguay|Liga Par.|70,69,69|#f7d417,#111,1|#fff,#111,0
+Sporting Cristal|SCR|Perú|Liga Per.|71,70,70|#7fc9ee,#fff,0|#fff,#7fc9ee,0
+Melgar|MEL|Perú|Liga Per.|70,69,69|#e0202a,#111,3|#fff,#e0202a,0
+Bolívar|BLV|Bolivia|Liga Bol.|71,70,69|#7fc9ee,#fff,0|#1b3f9b,#7fc9ee,0
+The Strongest|THS|Bolivia|Liga Bol.|70,69,69|#f7d417,#111,1|#111,#f7d417,0
+Caracas|CAR|Venezuela|Liga Ven.|69,68,68|#e0202a,#111,0|#fff,#e0202a,0
+Deportivo Táchira|DTA|Venezuela|Liga Ven.|69,69,68|#f7d417,#111,1|#111,#f7d417,0
+Fulham|FUL|Inglaterra|Premier|76,76,75|#fff,#111,0|#111,#fff,0
+Brentford|BRE2|Inglaterra|Premier|75,75,74|#e0202a,#fff,1|#111,#e0202a,0
+Bournemouth|BOU|Inglaterra|Premier|75,75,74|#e0202a,#111,1|#fff,#e0202a,0
+Wolverhampton|WOL|Inglaterra|Premier|74,74,73|#f58a07,#111,0|#111,#f58a07,0
+Nottingham Forest|NFO|Inglaterra|Premier|76,75,75|#e0202a,#fff,0|#fff,#e0202a,0
+Ipswich Town|IPS|Inglaterra|Championship|71,70,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Stoke City|STK|Inglaterra|Championship|69,68,68|#e0202a,#fff,1|#fff,#e0202a,0
+Blackburn Rovers|BLB|Inglaterra|Championship|69,68,68|#1b3f9b,#fff,3|#e0202a,#111,0
+Hull City|HUL|Inglaterra|Championship|68,68,67|#f58a07,#111,1|#fff,#111,0
+Millwall|MIL2|Inglaterra|Championship|68,68,68|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Preston North End|PNE|Inglaterra|Championship|68,67,67|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Queens Park Rangers|QPR|Inglaterra|Championship|68,67,67|#1b3f9b,#fff,4|#fff,#1b3f9b,0
+Bristol City|BRC|Inglaterra|Championship|68,68,67|#e0202a,#fff,0|#fff,#e0202a,0
+Sheffield Wednesday|SHW|Inglaterra|Championship|68,67,67|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Derby County|DER|Inglaterra|Championship|68,67,67|#fff,#111,0|#111,#fff,0
+Portsmouth|POM|Inglaterra|Championship|67,67,66|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Rayo Vallecano|RAY|España|LaLiga|74,74,73|#fff,#e0202a,2|#111,#e0202a,0
+Getafe|GET|España|LaLiga|73,73,74|#1b3f9b,#fff,0|#e0202a,#fff,0
+Mallorca|MLL2|España|LaLiga|74,73,74|#e0202a,#111,0|#fff,#e0202a,0
+Espanyol|ESP|España|LaLiga|73,72,72|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Deportivo Alavés|ALA|España|LaLiga|72,72,72|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Leganés|LEG|España|Segunda|70,70,70|#fff,#1b3f9b,1|#0a7a3a,#fff,0
+Las Palmas|LPA|España|Segunda|71,70,69|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+Real Valladolid|VLL|España|Segunda|70,69,69|#6a2a8a,#fff,1|#fff,#6a2a8a,0
+Tenerife|TEN|España|Segunda|68,68,67|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Albacete|ALB|España|Segunda|68,67,67|#fff,#e0202a,0|#111,#fff,0
+Burgos|BUR2|España|Segunda|68,67,68|#fff,#111,0|#e0202a,#fff,0
+Huesca|HUE|España|Segunda|68,67,67|#1b3f9b,#7a0a2b,1|#fff,#7a0a2b,0
+Mirandés|MIR|España|Segunda|68,67,67|#e0202a,#111,0|#fff,#e0202a,0
+Córdoba|COR2|España|Segunda|68,67,66|#0a7a3a,#fff,1|#fff,#0a7a3a,0
+Castellón|CAS|España|Segunda|67,67,66|#111,#fff,1|#fff,#111,0
+Cartagena|CAR2|España|Segunda|67,66,66|#111,#fff,1|#e0202a,#fff,0
+Como|COM|Italia|Serie A|73,73,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Sassuolo|SAS|Italia|Serie A|73,72,71|#0a7a3a,#111,1|#fff,#0a7a3a,0
+Cagliari|CAG|Italia|Serie A|72,71,71|#7a0a2b,#1b3f9b,3|#fff,#7a0a2b,0
+Lecce|LEC|Italia|Serie A|71,71,70|#f7d417,#e0202a,1|#fff,#e0202a,0
+Hellas Verona|VER|Italia|Serie A|71,71,71|#1b3f9b,#f7d417,0|#f7d417,#1b3f9b,0
+Empoli|EMP|Italia|Serie B|70,70,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Monza|MNZ|Italia|Serie B|70,70,69|#e0202a,#fff,0|#fff,#e0202a,0
+Salernitana|SAL2|Italia|Serie B|69,68,68|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Catanzaro|CTZ|Italia|Serie B|68,68,67|#e0202a,#f7d417,1|#fff,#e0202a,0
+Juve Stabia|JST|Italia|Serie B|68,67,67|#f7d417,#1b3f9b,1|#fff,#1b3f9b,0
+Reggiana|REG|Italia|Serie B|67,67,67|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Südtirol|SUD|Italia|Serie B|67,67,67|#fff,#e0202a,0|#e0202a,#fff,0
+Mantova|MAN|Italia|Serie B|67,66,66|#fff,#e0202a,2|#e0202a,#fff,0
+Carrarese|CRR|Italia|Serie B|67,66,66|#f7d417,#1b3f9b,4|#fff,#1b3f9b,0
+Cittadella|CIT|Italia|Serie B|67,67,66|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Cosenza|COS|Italia|Serie B|67,66,66|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0
+Mainz 05|M05|Alemania|Bundesliga|75,74,74|#e0202a,#fff,0|#fff,#e0202a,0
+FC Augsburgo|FCA|Alemania|Bundesliga|73,72,72|#fff,#e0202a,0|#111,#0a7a3a,0
+Heidenheim|HDH|Alemania|Bundesliga|72,72,71|#e0202a,#1b3f9b,0|#fff,#1b3f9b,0
+VfL Bochum|BOC2|Alemania|Bundesliga|71,71,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Holstein Kiel|KIE|Alemania|Bundesliga|71,70,70|#1b3f9b,#e0202a,0|#fff,#1b3f9b,0
+Darmstadt 98|DAR|Alemania|2. Bundesliga|69,68,68|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Greuther Fürth|SGF|Alemania|2. Bundesliga|68,68,67|#fff,#0a7a3a,4|#0a7a3a,#fff,0
+Elversberg|ELV|Alemania|2. Bundesliga|69,68,68|#fff,#111,0|#111,#fff,0
+Eintracht Braunschweig|EBS|Alemania|2. Bundesliga|67,67,66|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+Preußen Münster|PRM|Alemania|2. Bundesliga|67,66,66|#0a7a3a,#111,0|#fff,#0a7a3a,0
+SSV Ulm|ULM|Alemania|2. Bundesliga|67,66,66|#fff,#111,0|#111,#fff,0
+Jahn Regensburg|JAH|Alemania|2. Bundesliga|66,66,65|#e0202a,#fff,0|#fff,#e0202a,0
+Arminia Bielefeld|DSC|Alemania|2. Bundesliga|68,67,67|#1b3f9b,#111,0|#fff,#1b3f9b,0
+Dynamo Dresde|DYN|Alemania|2. Bundesliga|68,67,67|#f7d417,#111,0|#111,#f7d417,0
+Hansa Rostock|ROS|Alemania|2. Bundesliga|67,67,66|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+VfL Osnabrück|OSN|Alemania|2. Bundesliga|66,66,65|#6a2a8a,#fff,0|#fff,#6a2a8a,0
+Paris FC|PFC|Francia|Ligue 1|72,71,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Stade de Reims|SDR|Francia|Ligue 1|73,72,72|#e0202a,#fff,0|#fff,#e0202a,0
+Clermont Foot|CLF|Francia|Ligue 2|68,68,67|#7a0a2b,#1b3f9b,0|#fff,#7a0a2b,0
+Grenoble|GRE2|Francia|Ligue 2|68,67,67|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Stade Lavallois|LAV|Francia|Ligue 2|68,67,67|#f58a07,#111,0|#fff,#f58a07,0
+Rodez|ROD|Francia|Ligue 2|67,67,66|#e0202a,#f7d417,0|#fff,#e0202a,0
+Dunkerque|DUN|Francia|Ligue 2|68,68,67|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Pau FC|PAU|Francia|Ligue 2|67,67,66|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+SC Bastia|BAS|Francia|Ligue 2|68,67,67|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+FC Annecy|ANN|Francia|Ligue 2|67,67,66|#e0202a,#fff,0|#fff,#e0202a,0
+AC Ajaccio|ACA|Francia|Ligue 2|67,67,66|#fff,#e0202a,1|#111,#fff,0
+Red Star|RED|Francia|Ligue 2|67,66,66|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Martigues|MAR|Francia|Ligue 2|66,65,65|#f7d417,#7a0a2b,0|#fff,#7a0a2b,0
+Valenciennes|VAL2|Francia|Ligue 2|67,66,66|#e0202a,#fff,0|#fff,#e0202a,0
+Sochaux|SOC|Francia|Ligue 2|68,67,67|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+AS Nancy|NAN2|Francia|Ligue 2|67,67,66|#fff,#e0202a,0|#e0202a,#fff,0
+Mirassol|MRS|Brasil|Brasileirão|72,71,71|#f7d417,#0a7a3a,0|#fff,#f7d417,0
+Atlético Goianiense|ACG|Brasil|Série B Brasil|70,70,69|#e0202a,#111,4|#fff,#e0202a,0
+Cuiabá|CUI|Brasil|Série B Brasil|70,70,69|#0a7a3a,#f7d417,0|#fff,#0a7a3a,0
+Avaí|AVA|Brasil|Série B Brasil|69,69,68|#1b3f9b,#fff,1|#fff,#1b3f9b,0
+Chapecoense|CHA|Brasil|Série B Brasil|69,68,68|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Novorizontino|NOV|Brasil|Série B Brasil|70,69,69|#f7d417,#111,4|#111,#f7d417,0
+Vila Nova|VIL2|Brasil|Série B Brasil|69,69,68|#e0202a,#fff,0|#fff,#e0202a,0
+Operário-PR|OPE|Brasil|Série B Brasil|69,68,68|#111,#fff,4|#fff,#111,0
+CRB|CRB|Brasil|Série B Brasil|69,68,68|#e0202a,#fff,4|#fff,#e0202a,0
+Paysandu|PAY|Brasil|Série B Brasil|69,68,68|#7fc9ee,#fff,1|#111,#7fc9ee,0
+Remo|REM|Brasil|Série B Brasil|69,68,68|#1c2a4a,#fff,0|#fff,#1c2a4a,0
+Ponte Preta|PON|Brasil|Série B Brasil|68,68,67|#fff,#111,2|#111,#fff,0
+Guarani-SP|GSP|Brasil|Série B Brasil|68,68,67|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Botafogo-SP|BSP|Brasil|Série B Brasil|68,67,67|#fff,#e0202a,4|#111,#e0202a,0
+Amazonas|AMA|Brasil|Série B Brasil|68,67,67|#f7d417,#111,0|#111,#f7d417,0
+Ferroviária|FER|Brasil|Série B Brasil|68,67,67|#7a0a2b,#fff,0|#fff,#7a0a2b,0
+Ferro Carril Oeste|FCO|Argentina|Primera Nac.|68,68,67|#0a7a3a,#fff,0|#fff,#0a7a3a,0
+Quilmes|QUI|Argentina|Primera Nac.|68,68,67|#fff,#1b3f9b,0|#1b3f9b,#fff,0
+Chacarita Juniors|CHJ|Argentina|Primera Nac.|68,67,67|#111,#e0202a,1|#fff,#e0202a,0
+San Martín Tucumán|SMT|Argentina|Primera Nac.|69,68,68|#fff,#e0202a,1|#111,#e0202a,0
+Nueva Chicago|NCH|Argentina|Primera Nac.|68,67,67|#0a7a3a,#111,1|#fff,#0a7a3a,0
+Atlanta|ATL|Argentina|Primera Nac.|67,67,66|#f7d417,#1b3f9b,1|#1b3f9b,#f7d417,0
+Temperley|TEM|Argentina|Primera Nac.|67,67,66|#7fc9ee,#fff,0|#fff,#7fc9ee,0
+Aldosivi|ALD|Argentina|Primera Nac.|68,68,67|#f7d417,#0a7a3a,1|#fff,#0a7a3a,0
+San Martín SJ|SMJ|Argentina|Primera Nac.|69,68,68|#0a7a3a,#111,1|#fff,#0a7a3a,0
+Gimnasia Mendoza|GME|Argentina|Primera Nac.|68,68,67|#fff,#111,1|#111,#fff,0
+Patronato|PAT|Argentina|Primera Nac.|68,67,67|#e0202a,#111,1|#fff,#e0202a,0
+Arsenal de Sarandí|ARS2|Argentina|Primera Nac.|67,67,66|#7fc9ee,#e0202a,2|#fff,#7fc9ee,0
+Almirante Brown|ALM2|Argentina|Primera Nac.|67,66,66|#f7d417,#111,1|#111,#f7d417,0
+Deportivo Morón|MOR|Argentina|Primera Nac.|67,67,66|#fff,#e0202a,4|#e0202a,#fff,0
+Estudiantes RC|ERC|Argentina|Primera Nac.|67,67,66|#7fc9ee,#fff,0|#fff,#7fc9ee,0
+Gimnasia Jujuy|GIJ|Argentina|Primera Nac.|67,67,66|#7fc9ee,#fff,1|#fff,#7fc9ee,0
+Club Brujas|BRU|Bélgica|Jupiler Pro|76,75,74|#1b3f9b,#111,1|#fff,#1b3f9b,0
+RSC Anderlecht|AND|Bélgica|Jupiler Pro|74,73,72|#6a2a8a,#fff,0|#fff,#6a2a8a,0
+Union Saint-Gilloise|USG|Bélgica|Jupiler Pro|74,73,73|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
+KRC Genk|GNK|Bélgica|Jupiler Pro|73,72,71|#1b3f9b,#fff,0|#fff,#1b3f9b,0`;
+const T=RAW.split('\n').map((l,i)=> {
+  const [n,a,c,lg,r,h,w]=l.split('|'),[at,mi,de]=r.split(',').map(Number),k=s=> {
+    const [x,y,p]=s.split(',');return{a:x,b:y,p:+p}
+  };return{id:i,n,a,c,lg,at,mi,de,ov:Math.round((at+mi+de)/3),h:k(h),w:k(w)}
+});
+const rgb=h=> {
+  h=h.slice(1);
+  if(h.length==3)h=[...h].map(c=>c+c).join('');
+  return[0,2,4].map(i=>parseInt(h.substr(i,2),16))
+};
+const cd=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
+const kcss=k=> {
+  const{a,b,p}=k;
+  return[a,`repeating-linear-gradient(90deg,${a} 0 5px,${b} 5px 10px)`,`linear-gradient(115deg,${a} 0 38%,${b} 38% 62%,${a} 62%)`,`linear-gradient(90deg,${a} 50%,${b} 50%)`,`linear-gradient(${a} 0 35%,${b} 35% 65%,${a} 65%)`,`linear-gradient(90deg,${a} 0 38%,${b} 38% 62%,${a} 62%)`][p]
+};
+const lum=c=> {
+  let h=c.replace('#','');
+  if(h.length==3)h=h.replace(/./g,'$&$&');
+  const n=parseInt(h,16);
+  return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11
+};
+const crest=(t,k)=> {
+  let o=k||t.h,{a,b,p}=o;
+  if(p==0&&lum(a)>=225) {
+    const nw=[...new Set([t.h.b,t.w.a,t.w.b].map(x=>x.toLowerCase()))].filter(c=>lum(c)<225);
+    a=nw[0]||'#1b3f9b';
+    b=nw[1]||'#fff';
+    p=[3,5,4][t.id%3]
+  }
+  return`<span class=crest style="background:${kcss({a,b,p})}"></span>`
+};
+const DK= {
+  up:'KeyW',left:'KeyA',down:'KeyS',right:'KeyD',pass:'Space',shoot:'KeyJ',long:'KeyK',drib:'KeyL',run:'ShiftLeft',swap:'Tab',slide:'KeyE',tac:'KeyT'
+};
+const KN= {
+  up:'Arriba',left:'Izquierda',down:'Abajo',right:'Derecha',pass:'Pase',shoot:'Disparo',long:'Pase largo',drib:'Regate',run:'Correr',swap:'Cambiar jugador',slide:'Barrida',tac:'Táctica'
+};
+let S={music:.35,sfx:.7,diff:1,mins:5,speed:1,tac:1,rep:1,fx:1,keys:{...DK}};
+try{Object.assign(S,JSON.parse(localStorage.fe||'{}'))}catch(e){}if((S.v||0)<4) {
+  S.v=4
+}
+S.keys={...DK,...S.keys};
+if(S.tac==null)S.tac=1;
+if(S.rep==null)S.rep=1;
+if(S.fx==null)S.fx=1;
+const save=()=>{try{localStorage.fe=JSON.stringify(S)}catch(e){}};
+document.addEventListener('change',save);
+addEventListener('beforeunload',save);
