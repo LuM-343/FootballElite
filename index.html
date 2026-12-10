@@ -4,277 +4,810 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>FOOTBALL ELITE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Work+Sans:wght@400;500;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id=mb title="Música">♪</div>
-
-  <section class="scr on" id=title>
-  <div class=beams>
-  </div>
-  <div class=logo>FOOTBALL<b>ELITE</b>
-  </div>
-  <p class=sub>Partido rápido · Torneos de hasta 32 equipos · 332 clubes</p>
-<button class="btn pri" data-go=modes>Jugar</button>
-  <button class=btn data-ov=set>Configuración</button>
-  <button class=btn data-ov=cred>Créditos</button>
-  </section>
-
-  <section class=scr id=modes>
-  <h2>Modos de juego</h2>
-  <div class=modes>
-<div class="mode on" data-go=clubs onclick="resetSel(0)">
-  <h3>Partido rápido</h3>
-  <p>Elige clubes y juega un partido completo.</p>
-  </div>
-<div class="mode on" onclick="trainOpen()">
-  <h3>Entrenamiento</h3>
-  <p>Tiros, penales y tiros libres.</p>
-  </div>
-  <div class="mode on" data-go=clubs onclick="resetSel(1)">
-  <h3>Torneo</h3>
-  <p>Eliminatoria directa de 4, 8, 16 o 32 equipos.</p>
-  </div>
-  <div class="mode on" data-go=cstart onclick="carOpen()">
-  <h3>Modo carrera</h3>
-  <p>Elige tu club, compite diez temporadas, ficha jugadores y conviértete en una leyenda.</p>
-  </div>
-  </div>
-  <button class=btn id=tc style="display:none">Continuar torneo guardado</button>
-  <button class=btn data-go=title>Volver</button>
-  </section>
-
-  <section class=scr id=cstart>
-  <h2>Modo carrera</h2>
-  <p style="max-width:640px;text-align:center;color:var(--m);margin:0 0 6px">Liga de 20 clubes a ida y vuelta (38 jornadas), plantillas persistentes, mercado y evolución durante 10 temporadas. Juega en 1.ª o 2.ª división en las 7 ligas, copa nacional y copas internacionales con grupos de 4. Elige una de las 3 ranuras.</p>
-  <div class=cslots id=cslots>
-  </div>
-  <div id=cbkp style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
-  <button class=btn id=cexp style="min-width:0;padding:8px 14px;font-size:12px">Exportar respaldo</button>
-  <button class=btn id=cimp style="min-width:0;padding:8px 14px;font-size:12px">Importar respaldo</button>
-  <input type=file id=cfile accept=".json" style="display:none">
-  </div>
-  <div id=chf style="width:min(920px,96vw)">
-  </div>
-  <button class=btn data-go=modes>Volver</button>
-  </section>
-
-  <section class=scr id=car style="justify-content:flex-start;padding-top:18px">
-  <div id=chd>
-  </div>
-  <div class=chips id=cnav>
-  </div>
-  <div id=cb>
-  </div>
-  <button class=btn id=cx>Salir al menú</button>
-  </section>
-
-  <section class=scr id=clubs>
-  <h2 id=ch>
-  </h2>
-  <div class=chips id=sz>
-  </div>
-  <div class=chips id=chips>
-  </div>
-  <div class=grid id=grid>
-  </div>
-<div class=cbox id=cmeta style="display:none">
-  </div>
-  <div id=vs>
-  <div class=slot id=s0>
-  </div>
-  <b>VS</b>
-  <div class=slot id=s1>
-  </div>
-  <button class="btn pri" id=go disabled>Comenzar</button>
-  </div>
-  <button class=btn data-go=modes>Volver</button>
-  </section>
-
-  <section class=scr id=game>
-  <canvas id=cv>
-  </canvas>
-  <div id=hud>
-  <div class=t id=h0>
-  </div>
-  <div class=sc>
-  <span id=g0>0</span> - <span id=g1>0</span>
-  </div>
-  <div class=t id=h1>
-  </div>
-  <div class=tm id=clk>00:00</div>
-  <div class=tm id=htac style="font-size:11px;color:var(--g);margin-left:8px">Equilibrado</div>
-  </div>
-  <div id=hint>
-  </div>
-  <div id=ev>
-  </div>
-  <div id=bn>
-  <h1>¡GOL!</h1>
-  <p>
-  </p>
-  </div>
-  </section>
-
-  <section class=scr id=brk>
-  <h2 id=bt>
-  </h2>
-  <div id=bs>
-  </div>
-  <div id=bb>
-  </div>
-  <div style="display:flex;gap:10px">
-  <button class="btn pri" id=bp>
+  <button type="button" id="mb" aria-label="Alternar música de estadio" title="Música">
+    <span class="material-symbols-outlined" aria-hidden="true">music_note</span>
   </button>
-  <button class=btn data-go=title>Salir</button>
-  </div>
+
+  <!-- 1. MENÚ PRINCIPAL -->
+  <section class="scr on" id="title" aria-label="Menú principal">
+    <div class="fe-title-bg" aria-hidden="true">
+      <div class="fe-title-sky">
+        <svg viewBox="0 0 1280 512" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="beam-left" x1="0%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#DFE2EB" stop-opacity="0.22"></stop>
+              <stop offset="100%" stop-color="#0A0E14" stop-opacity="0"></stop>
+            </linearGradient>
+            <linearGradient id="beam-right" x1="100%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#DFE2EB" stop-opacity="0.22"></stop>
+              <stop offset="100%" stop-color="#0A0E14" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <polygon points="140,0 260,0 560,512 220,512" fill="url(#beam-left)"></polygon>
+          <polygon points="1020,0 1140,0 1060,512 720,512" fill="url(#beam-right)"></polygon>
+          <path d="M0 90 Q640 20 1280 90" fill="none" stroke="#2D333B" stroke-width="1.5"></path>
+          <path d="M0 130 Q640 60 1280 130" fill="none" stroke="#2D333B" stroke-width="1" opacity="0.5"></path>
+        </svg>
+      </div>
+      <div class="fe-title-turf">
+        <div class="fe-title-stripes">
+          <div></div><div></div><div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div><div></div><div></div>
+        </div>
+        <svg viewBox="0 0 1280 512" preserveAspectRatio="none">
+          <line x1="640" y1="0" x2="640" y2="512" stroke="#2E5440" stroke-width="2"></line>
+          <ellipse cx="640" cy="210" rx="180" ry="72" fill="none" stroke="#2E5440" stroke-width="2"></ellipse>
+          <circle cx="640" cy="210" r="5" fill="#2E5440"></circle>
+          <polygon points="120,0 1160,0 1260,512 20,512" fill="none" stroke="#2E5440" stroke-width="2"></polygon>
+        </svg>
+      </div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-ver-badge">
+        <span class="fe-dot" aria-hidden="true"></span>
+        <span>ARCADE IA 2D · v2.4</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-title-center">
+      <div class="fe-hero-stack">
+        <div class="fe-edition-pill">
+          <span class="material-symbols-outlined" aria-hidden="true">sports_soccer</span>
+          <span>EDICIÓN CAMPEONATO</span>
+        </div>
+        <h1 class="fe-title-h1">FOOTBALL</h1>
+        <p class="fe-title-subbrand">E L I T E</p>
+        <p class="fe-title-meta sub">PARTIDO RÁPIDO · TORNEOS DE HASTA 32 EQUIPOS · 332 CLUBES</p>
+      </div>
+
+      <nav class="fe-title-nav" aria-label="Menú principal">
+        <button type="button" class="fe-btn fe-btn-pri" data-go="modes">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+            <span>JUGAR</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-sec" data-ov="set">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            <span>CONFIGURACIÓN</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-muted" data-ov="cred">
+          <span>
+            <span>CRÉDITOS</span>
+          </span>
+        </button>
+      </nav>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-pill">WASD MOVER · ESPACIO PASE · J DISPARO · K PASE LARGO · L REGATE</span>
+      <span class="fe-footer-pill accent">24 LIGAS · 10 TEMPORADAS</span>
+    </footer>
   </section>
 
-  <section class=scr id=res>
-  <h2>Final del partido</h2>
-  <div class=big id=rb>
-  </div>
-  <div class=gl id=rg>
-  </div>
-  <div id=rx style="text-align:center;color:var(--m);font-size:13px;max-width:560px">
-  </div>
-  <div class=sr id=rs>
-  </div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-  <button class="btn pri" id=rn style="display:none">Continuar torneo</button>
-  <button class="btn pri" id=ra>Volver a jugar</button>
-  <button class=btn id=rc>Elegir otros equipos</button>
-  <button class=btn data-go=title>Menú principal</button>
-  </div>
+  <!-- 2. MODOS DE JUEGO -->
+  <section class="scr" id="modes" aria-label="Modos de juego">
+    <div class="fe-atmo" aria-hidden="true">
+      <div class="fe-atmo-turf"></div>
+      <div class="fe-atmo-line"></div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-brand">
+        <span>FOOTBALL</span>
+        <span class="fe-brand-elite">ELITE</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-stage narrow">
+      <div class="fe-page-head centered">
+        <h1 class="fe-h1">MODOS DE JUEGO</h1>
+        <p class="fe-mono-sub">ELIGE TU MODALIDAD · 332 CLUBES DISPONIBLES</p>
+      </div>
+
+      <div class="modes" role="group" aria-label="Modos de juego disponibles">
+        <button type="button" class="mode on" data-go="clubs" onclick="resetSel(0)">
+          <div class="mode-top">
+            <div class="mode-head">
+              <div class="mode-icon-box">
+                <span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">sports_soccer</span>
+              </div>
+              <span class="mode-tag" style="color:var(--primary)">1V1 IA</span>
+            </div>
+            <div>
+              <h3>Partido rápido</h3>
+              <p>Elige clubes y juega un partido completo.</p>
+            </div>
+          </div>
+          <div class="mode-foot">
+            <span>332 CLUBES</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </button>
+
+        <button type="button" class="mode on" onclick="trainOpen()">
+          <div class="mode-top">
+            <div class="mode-head">
+              <div class="mode-icon-box">
+                <span class="material-symbols-outlined" style="color:var(--on-surface)" aria-hidden="true">target</span>
+              </div>
+              <span class="mode-tag" style="color:var(--on-surface-variant)">PRÁCTICA</span>
+            </div>
+            <div>
+              <h3>Entrenamiento</h3>
+              <p>Tiros, penales y tiros libres.</p>
+            </div>
+          </div>
+          <div class="mode-foot">
+            <span>3 DRILLS</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </button>
+
+        <button type="button" class="mode on" data-go="clubs" onclick="resetSel(1)">
+          <div class="mode-top">
+            <div class="mode-head">
+              <div class="mode-icon-box">
+                <span class="material-symbols-outlined" style="color:var(--secondary)" aria-hidden="true">emoji_events</span>
+              </div>
+              <span class="mode-tag" style="color:var(--secondary)">COPA</span>
+            </div>
+            <div>
+              <h3>Torneo</h3>
+              <p>Eliminatoria directa de 4, 8, 16 o 32 equipos.</p>
+            </div>
+          </div>
+          <div class="mode-foot">
+            <span class="tabular">4 · 8 · 16 · 32</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </button>
+
+        <button type="button" class="mode mode-career on" data-go="cstart" onclick="carOpen()">
+          <div class="mode-top">
+            <div class="mode-head">
+              <div class="mode-icon-box">
+                <span class="material-symbols-outlined" style="color:var(--secondary)" aria-hidden="true">workspace_premium</span>
+              </div>
+              <span class="mode-tag" style="color:var(--secondary)">10 TEMP.</span>
+            </div>
+            <div>
+              <h3>Modo carrera</h3>
+              <p>Elige tu club, compite diez temporadas, ficha jugadores y conviértete en una leyenda.</p>
+            </div>
+          </div>
+          <div class="mode-foot">
+            <span style="color:var(--secondary)">FICHAJES · COPAS</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="fe-actions-center">
+        <button type="button" class="fe-btn fe-btn-gold" id="tc" style="display:none">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+            <span>CONTINUAR TORNEO GUARDADO</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-sec" data-go="title">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>VOLVER</span>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-tag">CONTROLES: WASD · ESPACIO · J K L</span>
+    </footer>
   </section>
 
-  <div class=ov id=set>
-  <div class=box>
-  <h2>Configuración</h2>
-<div class=row>Hinchada<input type=range id=sm min=0 max=1 step=.05>
-  </div>
-  <div class=row>Efectos<input type=range id=sx min=0 max=1 step=.05>
-  </div>
-<div class=row>Dificultad IA<select id=sd>
-  <option value=0>Fácil<option value=1>Normal<option value=2>Difícil<option value=3>Experto</select>
-  </div>
-<div class=row>Duración<select id=sn>
-  <option>1<option>2<option>3<option>4<option>5</select>
-  </div>
-<div class=row>Formación<select id=sf>
-  <option>2-2-2<option>3-2-1<option>2-3-1<option>3-1-2<option>1-3-2<option>2-1-3</select>
-  </div>
-  <div class=row>Táctica<select id=stac>
-  <option value=0>Defensivo<option value=1>Equilibrado<option value=2>Ofensivo</select>
-  </div>
-  <div class=row>Velocidad<select id=sv>
-  <option value=0.8>Lenta<option value=1>Normal<option value=1.2>Rápida</select>
-  </div>
-  <div class=row>Repetición de goles<select id=srep>
-  <option value=1>Activada<option value=0>Desactivada</select>
-  </div>
-  <div class=row>Partículas / confeti<select id=sfx>
-  <option value=1>Completo<option value=0>Reducido</select>
-  </div>
-<h3 style="margin:6px 0 0">Controles</h3>
-  <div id=kl>
-  </div>
-<div class=row>
-  <button class=btn onclick="resetKeys()" style="min-width:0">Restablecer</button>
-  <button class="btn pri" data-close style="min-width:0">Cerrar</button>
-  </div>
-  </div>
+  <!-- 3. MODO CARRERA — RANURAS -->
+  <section class="scr" id="cstart" aria-label="Ranuras de Modo Carrera">
+    <div class="fe-atmo" aria-hidden="true">
+      <div class="fe-atmo-turf"></div>
+      <div class="fe-atmo-line"></div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-brand">
+        <span>FOOTBALL</span>
+        <span class="fe-brand-elite">ELITE</span>
+        <span class="fe-brand-sep">/</span>
+        <span class="fe-brand-crumb">MODO CARRERA</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-stage narrow">
+      <div class="fe-page-head">
+        <div>
+          <h1 class="fe-h1">MODO CARRERA</h1>
+          <p class="fe-mono-sub">LIGA DE 20 CLUBES · 10 TEMPORADAS · 1.ª Y 2.ª DIVISIÓN · COPA NACIONAL Y COPAS INTERNACIONALES</p>
+        </div>
+        <span class="fe-mono-count">3 RANURAS DISPONIBLES</span>
+      </div>
+
+      <div class="cslots" id="cslots"></div>
+
+      <div id="cbkp">
+        <button type="button" class="fe-flat-btn" id="cexp">
+          <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">download</span>
+          <span>Exportar respaldo</span>
+        </button>
+        <button type="button" class="fe-flat-btn" id="cimp">
+          <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">upload</span>
+          <span>Importar respaldo</span>
+        </button>
+        <input type="file" id="cfile" accept=".json" style="display:none">
+      </div>
+
+      <div id="chf"></div>
+
+      <div class="fe-actions-center">
+        <button type="button" class="fe-btn fe-btn-sec" data-go="modes">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>VOLVER</span>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-tag">CONTROLES: WASD · ESPACIO · J K L</span>
+    </footer>
+  </section>
+
+  <!-- 4. MODO CARRERA — CENTRO DE GESTIÓN -->
+  <section class="scr" id="car" aria-label="Centro de gestión Modo Carrera">
+    <div class="fe-atmo" aria-hidden="true">
+      <div class="fe-atmo-turf"></div>
+      <div class="fe-atmo-line"></div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-brand">
+        <span>FOOTBALL</span>
+        <span class="fe-brand-elite">ELITE</span>
+        <span class="fe-brand-sep">/</span>
+        <span class="fe-brand-crumb">MODO CARRERA</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-stage">
+      <div id="chd"></div>
+      <nav class="chips" id="cnav" aria-label="Secciones del Modo Carrera"></nav>
+      <div id="cb"></div>
+
+      <div class="fe-actions-center">
+        <button type="button" class="fe-btn fe-btn-sec" id="cx">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>SALIR AL MENÚ</span>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-tag">CONTROLES: WASD · ESPACIO · J K L</span>
+    </footer>
+  </section>
+
+  <!-- 5. SELECCIÓN DE CLUB / SELECTOR DE TORNEO -->
+  <section class="scr" id="clubs" aria-label="Selección de club">
+    <div class="fe-atmo" aria-hidden="true">
+      <div class="fe-atmo-turf"></div>
+      <div class="fe-atmo-line"></div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-brand">
+        <span>FOOTBALL</span>
+        <span class="fe-brand-elite">ELITE</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-stage">
+      <div class="fe-page-head">
+        <div>
+          <h1 class="fe-h1" id="ch">ELIGE TU CLUB</h1>
+          <p class="fe-mono-sub" id="club-sub">PARTIDO RÁPIDO · 332 CLUBES EN 24 LIGAS</p>
+        </div>
+        <span class="fe-mono-count" id="club-count">MOSTRANDO 332 DE 332</span>
+      </div>
+
+      <div id="sz"></div>
+      <div class="cbox" id="cmeta" style="display:none"></div>
+
+      <div class="fe-filter-bar" id="club-filters">
+        <div class="frow" id="sz-inline" style="display:none"></div>
+        <nav class="chips" id="chips" aria-label="Filtrar por liga"></nav>
+        <select id="more-lg" class="fe-more-leagues" aria-label="Más ligas" style="display:none"></select>
+        <div class="fe-search-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input type="search" id="club-search" class="fe-search-input" placeholder="Buscar club..." aria-label="Buscar club">
+        </div>
+      </div>
+
+      <div class="grid" id="grid" aria-label="Catálogo de clubes"></div>
+
+      <div id="vs" aria-label="Enfrentamiento seleccionado">
+        <div class="vs-slots">
+          <button type="button" class="slot on" id="s0">Tu club</button>
+          <span class="vs-sep">VS</span>
+          <button type="button" class="slot" id="s1">Rival</button>
+        </div>
+        <div class="vs-actions">
+          <button type="button" class="fe-btn fe-btn-sec fe-btn-sm" data-go="modes">
+            <span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span>VOLVER</span>
+            </span>
+          </button>
+          <button type="button" class="fe-btn fe-btn-pri fe-btn-sm" id="go" disabled>
+            <span>
+              <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              <span>COMENZAR</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-tag">CONTROLES: WASD · ESPACIO · J K L</span>
+    </footer>
+  </section>
+
+  <!-- 6. PARTIDO EN VIVO (CORE JUGABLE + HUD INTACTO) -->
+  <section class="scr" id="game">
+    <canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="t" id="h0"></div>
+      <div class="sc">
+        <span id="g0">0</span> - <span id="g1">0</span>
+      </div>
+      <div class="t" id="h1"></div>
+      <div class="tm" id="clk">00:00</div>
+      <div class="tm" id="htac" style="font-size:11px;color:var(--g);margin-left:8px">Equilibrado</div>
+    </div>
+    <div id="hint"></div>
+    <div id="ev"></div>
+    <div id="bn">
+      <h1>¡GOL!</h1>
+      <p></p>
+    </div>
+  </section>
+
+  <!-- 7. CUADRO DE TORNEO -->
+  <section class="scr" id="brk" aria-label="Cuadro de torneo">
+    <div class="fe-atmo" aria-hidden="true">
+      <div class="fe-atmo-turf"></div>
+      <div class="fe-atmo-line"></div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-brand">
+        <span>FOOTBALL</span>
+        <span class="fe-brand-elite">ELITE</span>
+        <span class="fe-brand-sep">/</span>
+        <span class="fe-brand-crumb">TORNEO</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-stage">
+      <div class="fe-brk-head">
+        <div class="fe-brk-title">
+          <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+          <h1 class="fe-h2-sm" id="bt">TORNEO</h1>
+        </div>
+        <div id="bs"></div>
+      </div>
+
+      <div class="fe-brk-box">
+        <div id="bb"></div>
+      </div>
+
+      <div class="fe-actions-center">
+        <button type="button" class="fe-btn fe-btn-pri" id="bp">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+            <span id="bp-lbl">JUGAR</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-sec" data-go="title">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>SALIR</span>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-tag">CONTROLES: WASD · ESPACIO · J K L</span>
+    </footer>
+  </section>
+
+  <!-- 8. FINAL DEL PARTIDO -->
+  <section class="scr" id="res" aria-label="Resultado del partido">
+    <div class="fe-atmo" aria-hidden="true">
+      <div class="fe-atmo-turf"></div>
+      <div class="fe-atmo-line"></div>
+    </div>
+
+    <header class="fe-topbar">
+      <div class="fe-brand">
+        <span>FOOTBALL</span>
+        <span class="fe-brand-elite">ELITE</span>
+        <span class="fe-brand-sep">/</span>
+        <span class="fe-brand-crumb">FINAL DEL PARTIDO</span>
+      </div>
+      <div aria-hidden="true"></div>
+    </header>
+
+    <main class="fe-stage narrow">
+      <div class="fe-page-head centered">
+        <h1 class="fe-h1">FINAL DEL PARTIDO</h1>
+      </div>
+
+      <div class="fe-res-score">
+        <div class="big" id="rb"></div>
+        <div class="gl" id="rg"></div>
+        <div id="rx"></div>
+      </div>
+
+      <div class="sr" id="rs"></div>
+
+      <div class="fe-actions-center">
+        <button type="button" class="fe-btn-clip fe-btn-pri" id="rn" style="display:none">Continuar torneo</button>
+        <button type="button" class="fe-btn fe-btn-pri" id="ra">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">replay</span>
+            <span>VOLVER A JUGAR</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-sec" id="rc">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+            <span>ELEGIR OTROS EQUIPOS</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-muted" data-go="title">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
+            <span>MENÚ PRINCIPAL</span>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="fe-footer">
+      <span class="fe-footer-tag">CONTROLES: WASD · ESPACIO · J K L</span>
+    </footer>
+  </section>
+
+  <!-- MODAL EXTERNO: CONFIGURACIÓN -->
+  <div class="fe-dialog-ov ov" id="set" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <div class="fe-set-shell">
+      <div class="fe-page-head">
+        <div>
+          <h1 class="fe-h2-sm" id="set-title">CONFIGURACIÓN</h1>
+          <p class="fe-mono-sub">AUDIO · PARTIDO E IA · CONTROLES DE TECLADO</p>
+        </div>
+        <span class="fe-footer-pill accent">PERFIL ACTIVO: ESTÁNDAR</span>
+      </div>
+
+      <div class="fe-set-grid">
+        <!-- Columna izquierda: Audio + Partido e IA -->
+        <div class="fe-set-col">
+          <section class="fe-set-panel" aria-labelledby="heading-audio">
+            <header class="fe-set-panel-head">
+              <div class="fe-set-panel-title">
+                <span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">volume_up</span>
+                <h2 id="heading-audio">Audio de estadio</h2>
+              </div>
+              <span class="fe-mono-count">MEZCLA</span>
+            </header>
+
+            <label class="fe-range-row" for="sm">
+              <span>Hinchada</span>
+              <input type="range" id="sm" min="0" max="1" step=".05">
+              <span class="fe-range-val" id="smv">35%</span>
+            </label>
+            <label class="fe-range-row" for="sx">
+              <span>Efectos</span>
+              <input type="range" id="sx" min="0" max="1" step=".05">
+              <span class="fe-range-val" id="sxv">70%</span>
+            </label>
+          </section>
+
+          <section class="fe-set-panel grow" aria-labelledby="heading-partido">
+            <header class="fe-set-panel-head">
+              <div class="fe-set-panel-title">
+                <span class="material-symbols-outlined" style="color:var(--secondary)" aria-hidden="true">tune</span>
+                <h2 id="heading-partido">Partido e IA</h2>
+              </div>
+              <span class="fe-mono-count">REGLAS</span>
+            </header>
+
+            <div class="fe-set-row">
+              <label for="sd">Dificultad IA</label>
+              <select id="sd" class="fe-select">
+                <option value="0">Fácil</option>
+                <option value="1">Normal</option>
+                <option value="2">Difícil</option>
+                <option value="3">Experto</option>
+              </select>
+            </div>
+            <div class="fe-set-row">
+              <label for="sn">Duración (min)</label>
+              <select id="sn" class="fe-select">
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+              </select>
+            </div>
+            <div class="fe-set-row">
+              <label for="sf">Formación</label>
+              <select id="sf" class="fe-select">
+                <option>2-2-2</option>
+                <option>3-2-1</option>
+                <option>2-3-1</option>
+                <option>3-1-2</option>
+                <option>1-3-2</option>
+                <option>2-1-3</option>
+              </select>
+            </div>
+            <div class="fe-set-row">
+              <label for="stac">Táctica</label>
+              <select id="stac" class="fe-select">
+                <option value="0">Defensivo</option>
+                <option value="1">Equilibrado</option>
+                <option value="2">Ofensivo</option>
+              </select>
+            </div>
+            <div class="fe-set-row">
+              <label for="sv">Velocidad</label>
+              <select id="sv" class="fe-select">
+                <option value="0.8">Lenta</option>
+                <option value="1">Normal</option>
+                <option value="1.2">Rápida</option>
+              </select>
+            </div>
+            <div class="fe-set-row">
+              <label for="srep">Repetición de goles</label>
+              <select id="srep" class="fe-select">
+                <option value="1">Activada</option>
+                <option value="0">Desactivada</option>
+              </select>
+            </div>
+            <div class="fe-set-row">
+              <label for="sfx">Partículas / confeti</label>
+              <select id="sfx" class="fe-select">
+                <option value="1">Completo</option>
+                <option value="0">Reducido</option>
+              </select>
+            </div>
+          </section>
+        </div>
+
+        <!-- Columna derecha: 12 Controles de teclado -->
+        <div class="fe-set-col">
+          <section class="fe-set-panel grow" aria-labelledby="heading-controles">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <header class="fe-set-panel-head">
+                <div class="fe-set-panel-title">
+                  <span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">keyboard</span>
+                  <h2 id="heading-controles">Controles</h2>
+                </div>
+                <span class="fe-mono-count">12 TECLAS</span>
+              </header>
+
+              <div id="kl"></div>
+            </div>
+
+            <div class="fe-modal-foot">
+              <span class="fe-mono-count">Haz clic en cualquier tecla para reasignar</span>
+              <span class="fe-mono-count">ESC PAUSA</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="fe-actions-center">
+        <button type="button" class="fe-btn fe-btn-sec fe-btn-sm" onclick="resetKeys()">
+          <span>
+            <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+            <span>RESTABLECER</span>
+          </span>
+        </button>
+        <button type="button" class="fe-btn fe-btn-pri fe-btn-sm" data-close>
+          <span>
+            <span>CERRAR</span>
+          </span>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <div class=ov id=cred>
-  <div class=box style="align-items:center">
-  <h2 style="margin-bottom:4px">Créditos</h2>
-  <div class=cstage>
-  <div class=croll>
-  <div class=logo style="font-size:38px;margin-bottom:6px">FOOTBALL<b style="font-size:.55em">ELITE</b>
-  </div>
-  <h3>Creador</h3>
-  <div class=cname>Manu_Corporation</div>
-  <h3>En ayuda de</h3>
-  <p>
-  <b>Claude Sonnet 5.5</b>
-  <br>
-  <b>Gemini 4 Hydrogen</b>
-  <br>
-  <b>GPT-6 Luna</b>
-  </p>
-  <h3>Proyecto y tecnología</h3>
-  <p class=csub>FOOTBALL ELITE — juego 2D en HTML5 Canvas, CSS y JavaScript. Sonidos y música sintetizados con WebAudio.</p>
-  <h3>Licencias y derechos</h3>
-  <p class=csub>Derechos reservados a todos los clubes y competencias que aparecen en el juego.</p>
-  <p class=csub>Clubes y colores con fines ilustrativos; sin escudos oficiales.</p>
-  <h3>⚽ Gracias por jugar</h3>
-  <p class=csub>¡Nos vemos en la cancha!</p>
-  </div>
-  </div>
-  <button class="btn pri" data-close style="min-width:0">Cerrar</button>
-  </div>
+  <!-- MODAL EXTERNO: CRÉDITOS -->
+  <div class="fe-dialog-ov ov" id="cred" role="dialog" aria-modal="true" aria-labelledby="cred-title">
+    <div class="fe-modal-card">
+      <header class="fe-modal-head">
+        <div class="fe-modal-title-row">
+          <div>
+            <span class="fe-mono-sub" style="color:var(--primary)">FOOTBALL ELITE</span>
+            <h1 class="fe-h2-sm" id="cred-title">CRÉDITOS</h1>
+          </div>
+          <button type="button" class="fe-close-x" data-close aria-label="Cerrar créditos">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="cstage">
+        <div class="croll">
+          <div class="fe-title-h1" style="font-size:28px">FOOTBALL <span style="color:var(--primary)">ELITE</span></div>
+          <h3>Creador</h3>
+          <div class="cname">Manu_Corporation</div>
+          <h3>En ayuda de</h3>
+          <p>
+            <b>Claude Sonnet 5.5</b>
+            <br>
+            <b>Gemini 4 Hydrogen</b>
+            <br>
+            <b>GPT-6 Luna</b>
+          </p>
+          <h3>Proyecto y tecnología</h3>
+          <p class="csub">FOOTBALL ELITE — juego 2D en HTML5 Canvas, CSS y JavaScript. Sonidos y música sintetizados con WebAudio.</p>
+          <h3>Licencias y derechos</h3>
+          <p class="csub">Derechos reservados a todos los clubes y competencias que aparecen en el juego.</p>
+          <p class="csub">Clubes y colores con fines ilustrativos; sin escudos oficiales.</p>
+          <h3>Gracias por jugar</h3>
+          <p class="csub">¡Nos vemos en la cancha!</p>
+        </div>
+      </div>
+
+      <div class="fe-modal-foot">
+        <span class="fe-mono-count">ARCADE IA 2D · v2.4</span>
+        <button type="button" class="fe-btn fe-btn-pri fe-btn-sm" data-close>
+          <span><span>CERRAR</span></span>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <div class=ov id=pause>
-  <div class=box>
-  <h2>Pausa</h2>
-  <div class=row>Formación<select id=pf>
-  <option>2-2-2<option>3-2-1<option>2-3-1<option>3-1-2<option>1-3-2<option>2-1-3</select>
-  </div>
-  <div class=row>Táctica<select id=ptac>
-  <option value=0>Defensivo<option value=1>Equilibrado<option value=2>Ofensivo</select>
-  </div>
-  <button class=btn id=psb>
-  </button>
-  <div id=subp style="display:none">
-  </div>
-  <button class="btn pri" id=pc>Continuar partido</button>
-  <button class=btn id=pr>Reiniciar partido</button>
-  <button class=btn data-ov=set>Configuración</button>
-  <button class=btn id=pq>Salir al menú principal</button>
-  </div>
+  <!-- MODAL EXTERNO: ENTRENAMIENTO -->
+  <div class="fe-dialog-ov ov" id="trn" role="dialog" aria-modal="true" aria-labelledby="training-title">
+    <div class="fe-modal-card">
+      <header class="fe-modal-head">
+        <div class="fe-modal-title-row">
+          <div>
+            <span class="fe-mono-sub" style="color:var(--primary)">PRÁCTICA LIBRE</span>
+            <h1 class="fe-h2-sm" id="training-title">ENTRENAMIENTO</h1>
+          </div>
+          <button type="button" class="fe-close-x" data-close aria-label="Cerrar modal de entrenamiento">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="fe-trn-club" id="trn-club"></div>
+      </header>
+
+      <div class="fe-drill-list" role="group" aria-label="Disciplinas de entrenamiento">
+        <button type="button" class="trn-drill pri" data-t="shoot">
+          <div class="trn-drill-left">
+            <div class="trn-drill-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">sports_soccer</span>
+            </div>
+            <div>
+              <span class="trn-drill-title">Tiros a puerta</span>
+              <span class="trn-drill-desc">Definición en carrera frente al portero</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+        </button>
+
+        <button type="button" class="trn-drill sec" data-t="pen">
+          <div class="trn-drill-left">
+            <div class="trn-drill-icon">
+              <span class="material-symbols-outlined" style="color:var(--secondary)" aria-hidden="true">target</span>
+            </div>
+            <div>
+              <span class="trn-drill-title">Penales</span>
+              <span class="trn-drill-desc">Tanda desde los once metros</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
+
+        <button type="button" class="trn-drill sec" data-t="fk">
+          <div class="trn-drill-left">
+            <div class="trn-drill-icon">
+              <span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">flag</span>
+            </div>
+            <div>
+              <span class="trn-drill-title">Tiros libres</span>
+              <span class="trn-drill-desc">Disparo con efecto sobre la barrera</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+
+      <footer class="fe-modal-foot">
+        <span class="fe-mono-count">PAUSA CON ESC PARA SALIR</span>
+        <button type="button" class="fe-btn fe-btn-sec fe-btn-sm" data-close>
+          <span><span>CERRAR</span></span>
+        </button>
+      </footer>
+    </div>
   </div>
 
-  <div class=ov id=pks>
-  <div class=box style="text-align:center">
-  <h2>Tanda de penales</h2>
-  <div id=pkb style="font-size:34px;font-weight:900">
-  </div>
-  <div id=pkg style="position:relative;width:280px;height:120px;margin:6px auto;border:4px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 14px)">
-  <div id=pkk style="position:absolute;bottom:0;left:50%;width:34px;height:60px;margin-left:-17px;background:#ff9f1c;border-radius:10px">
-  </div>
-  <div id=pkl style="position:absolute;bottom:0;left:50%;width:16px;height:16px;margin-left:-8px;background:#fff;border-radius:50%">
-  </div>
-  </div>
-  <div id=pkt>
-  </div>
-  <div class=row style="justify-content:center">
-  <button class=btn data-d=0 style="min-width:0">◀ Izq</button>
-  <button class=btn data-d=1 style="min-width:0">● Centro</button>
-  <button class=btn data-d=2 style="min-width:0">Der ▶</button>
-  </div>
-  </div>
+  <!-- OVERLAYS EN PARTIDO (INTACTOS) -->
+  <div class="ov" id="pause">
+    <div class="box">
+      <h2>Pausa</h2>
+      <div class="row">Formación<select id="pf">
+        <option>2-2-2</option><option>3-2-1</option><option>2-3-1</option><option>3-1-2</option><option>1-3-2</option><option>2-1-3</option>
+      </select></div>
+      <div class="row">Táctica<select id="ptac">
+        <option value="0">Defensivo</option><option value="1">Equilibrado</option><option value="2">Ofensivo</option>
+      </select></div>
+      <button class="btn" id="psb"></button>
+      <div id="subp" style="display:none"></div>
+      <button class="btn pri" id="pc">Continuar partido</button>
+      <button class="btn" id="pr">Reiniciar partido</button>
+      <button class="btn" data-ov="set">Configuración</button>
+      <button class="btn" id="pq">Salir al menú principal</button>
+    </div>
   </div>
 
-  <div class=ov id=trn>
-  <div class=box style="text-align:center">
-  <h2>Entrenamiento</h2>
-  <p>Con tu último club (o el Real Madrid). Pausa para salir.</p>
-  <button class="btn pri" data-t=shoot>Tiros a puerta</button>
-  <button class=btn data-t=pen>Penales</button>
-  <button class=btn data-t=fk>Tiros libres</button>
-  <button class=btn data-close>Cerrar</button>
+  <div class="ov" id="pks">
+    <div class="box" style="text-align:center">
+      <h2>Tanda de penales</h2>
+      <div id="pkb" style="font-size:34px;font-weight:900"></div>
+      <div id="pkg" style="position:relative;width:280px;height:120px;margin:6px auto;border:4px solid #fff;border-bottom:0;background:repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 14px)">
+        <div id="pkk" style="position:absolute;bottom:0;left:50%;width:34px;height:60px;margin-left:-17px;background:#ff9f1c;border-radius:10px"></div>
+        <div id="pkl" style="position:absolute;bottom:0;left:50%;width:16px;height:16px;margin-left:-8px;background:#fff;border-radius:50%"></div>
+      </div>
+      <div id="pkt"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn" data-d="0" style="min-width:0">◀ Izq</button>
+        <button class="btn" data-d="1" style="min-width:0">● Centro</button>
+        <button class="btn" data-d="2" style="min-width:0">Der ▶</button>
+      </div>
+    </div>
   </div>
-  </div>
-  
-  <div class=ov id=ht>
-  <div class=box style="text-align:center">
-  <h2>Descanso</h2>
-  <div class=big id=hb style="font:900 40px system-ui,sans-serif">
-  </div>
-  <p>Segundo tiempo en unos segundos…</p>
-  </div>
+
+  <div class="ov" id="ht">
+    <div class="box" style="text-align:center">
+      <h2>Descanso</h2>
+      <div class="big" id="hb" style="font:900 40px system-ui,sans-serif"></div>
+      <p>Segundo tiempo en unos segundos…</p>
+    </div>
   </div>
 
   <script defer src="data/clubs.js"></script>

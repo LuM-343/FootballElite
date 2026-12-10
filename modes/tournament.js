@@ -66,23 +66,30 @@ function tourDone(sa,sb,pw) {
 }
 function showBrk() {
   const t=TOUR,cu=t.rounds[t.ri],um=cu.find(x=>x.w==null&&isU(x));
-  $('#bt').textContent=t.champ!=null?(t.champ==t.u?'¡CAMPEÓN! 🏆':'Eliminado · Campeón: '+T[t.champ].n):(t.cup?CUPS[t.cup].n:'Torneo')+' · '+RN(cu.length);
+  $('#bt').textContent=t.champ!=null?(t.champ==t.u?'¡CAMPEÓN DEL TORNEO!':'ELIMINADO · CAMPEÓN: '+T[t.champ].n):(t.cup?CUPS[t.cup].n:'Torneo')+' · '+RN(cu.length);
   const rem=[];
   for(let n=cu.length>>1;n>=1;n>>=1)rem.push(n);
-  const tmh=(i,sc,w)=>`<div class="tm ${w==i?'win':w!=null?'lose':''}">${crest(T[i])}<span>${T[i].a}</span><b>${sc==null?'':sc}</b></div>`;
+  const tmh=(i,sc,w)=>`<div class="tm ${w==i?'win':w!=null?'lose':''}">${crest(T[i])}<span>${T[i].a}</span><b>${sc==null?'—':sc}</b></div>`;
   const sl=(c,i,z)=>`<div class="sl ${i%2?'b':'a'} ${z?'z':''}">${c}${i%2?'':'<i class=jn></i>'}</div>`;
-  const ph='<div class="mt ph"><div class=tm><span>Por definir</span></div><div class=tm><span>Por definir</span></div></div>';
+  const ph='<div class="mt ph"><div class=tm><span>Por definir</span><b>—</b></div><div class=tm><span>Por definir</span><b>—</b></div></div>';
   const cols=t.rounds.map((r,k)=>( {
     n:r.length,cur:k==t.ri&&t.champ==null,cs:r.map(m=>`<div class="mt ${isU(m)?'u':''}">${tmh(m.a,m.sa,m.w)}${tmh(m.b,m.sb,m.w)}${m.pk?'<span class=pk>Penales</span>':''}</div>`)
   })).concat(rem.map(n=>({n,cur:0,cs:Array(n).fill(ph)})));
   $('#bb').innerHTML=cols.map(c=>`<div class="rd ${c.cur?'cur':''}"><small>${RN(c.n)}</small><div class=rb>${c.cs.map((x,i)=>sl(x,i,c.n==1)).join('')}</div></div>`).join('');
   if(t.champ!=null) {
-    try{localStorage.removeItem('feT')}catch(e){}if(t.champ==t.u)$('#bb').insertAdjacentHTML('afterbegin','<div style="font-size:80px;align-self:center">🏆</div>')
-  }else{try{localStorage.feT=JSON.stringify(t)}catch(e){}}$('#bp').style.display=um&&t.champ==null?'':'none';
-  $('#bp').textContent='Jugar '+RN(cu.length).toLowerCase();
-  $('#bs').innerHTML=t.champ!=null?'<div class=mt style="font-size:13px;text-align:center">'+t.rounds.map(r=> {
-    const m=r.find(isU);return m&&m.w!=null?RN(r.length)+': '+T[m.a].a+' '+m.sa+'-'+m.sb+' '+T[m.b].a+(m.pk?' (pen.)':''):''
-  }).filter(Boolean).join('<br>')+'</div>':(um?nxt(t,um):'');
+    try{localStorage.removeItem('feT')}catch(e){}
+    if(t.champ==t.u)$('#bb').insertAdjacentHTML('afterbegin','<div style="display:flex;align-items:center;justify-content:center;padding:0 12px"><span class="material-symbols-outlined" style="font-size:72px;color:var(--secondary)" aria-hidden="true">emoji_events</span></div>')
+  }else{
+    try{localStorage.feT=JSON.stringify(t)}catch(e){}
+  }
+  $('#bp').style.display=um&&t.champ==null?'':'none';
+  const bpl=$('#bp-lbl');
+  if(bpl)bpl.textContent='JUGAR '+RN(cu.length).toUpperCase();
+  $('#bs').innerHTML=t.champ!=null
+    ?'<div class=fe-brk-next><span class=fe-brk-next-tag>RESUMEN DE TU RECORRIDO</span><div style="font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant);line-height:1.7">'+t.rounds.map(r=> {
+      const m=r.find(isU);return m&&m.w!=null?RN(r.length)+': '+T[m.a].a+' '+m.sa+'-'+m.sb+' '+T[m.b].a+(m.pk?' (pen.)':''):''
+    }).filter(Boolean).join('<br>')+'</div></div>'
+    :(um?nxt(t,um):'');
   if(t.champ==t.u)confetti();
   show('brk');
   const cc=$('#bb .rd.cur');
@@ -90,7 +97,7 @@ function showBrk() {
 }
 function nxt(t,m) {
   const pm=t.ri?t.rounds[t.ri-1].find(isU):null;
-  return '<div class=mt style="padding:10px 18px;text-align:center">'+(pm?'<small style="color:var(--m)">Avanzaste: '+T[pm.a].a+' '+pm.sa+'-'+pm.sb+' '+T[pm.b].a+(pm.pk?' (pen.)':'')+'</small><br>':'')+'<b>Tu próximo partido</b><div style="font-size:20px;margin-top:4px">'+crest(T[m.a])+' '+T[m.a].a+' vs '+T[m.b].a+' '+crest(T[m.b])+'</div></div>'
+  return`<div class=fe-brk-next><span class=fe-brk-next-tag>TU PRÓXIMO PARTIDO</span>${pm?`<small class=tabular style="font-size:11px;color:var(--on-surface-variant)">Avanzaste: ${T[pm.a].a} ${pm.sa}-${pm.sb} ${T[pm.b].a}${pm.pk?' (pen.)':''}</small>`:''}<div class=fe-brk-next-row><div class=fe-brk-team>${crest(T[m.a])}<span>${T[m.a].a}</span></div><span class=fe-brk-vs>VS</span><div class=fe-brk-team><span>${T[m.b].a}</span>${crest(T[m.b])}</div></div></div>`
 }
 function confetti() {
   for(let i=0;i<70;i++) {
@@ -106,7 +113,8 @@ $('#bp').onclick=()=> {
 };
 const tbtn=()=> {
   let s=null;
-  try{s=localStorage.feT}catch(e){}$('#tc').style.display=s?'':'none'
+  try{s=localStorage.feT}catch(e){}
+  $('#tc').style.display=s?'':'none'
 };
 $('#tc').onclick=()=> {
   try {
