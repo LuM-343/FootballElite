@@ -369,7 +369,7 @@ const DK= {
 const KN= {
   up:'Arriba',left:'Izquierda',down:'Abajo',right:'Derecha',pass:'Pase',shoot:'Disparo',long:'Pase largo',drib:'Regate',run:'Correr',swap:'Cambiar jugador',slide:'Barrida',tac:'Táctica'
 };
-let S={music:.35,sfx:.7,diff:1,mins:5,speed:1,tac:1,rep:1,fx:1,keys:{...DK}};
+let S={music:.35,sfx:.7,diff:1,mins:5,speed:1,tac:1,rep:1,fx:1,crowd:1,keys:{...DK}};
 try{Object.assign(S,JSON.parse(localStorage.fe||'{}'))}catch(e){}if((S.v||0)<4) {
   S.v=4
 }
@@ -377,6 +377,7 @@ S.keys={...DK,...S.keys};
 if(S.tac==null)S.tac=1;
 if(S.rep==null)S.rep=1;
 if(S.fx==null)S.fx=1;
+if(S.crowd==null)S.crowd=1;
 const save=()=>{try{localStorage.fe=JSON.stringify(S)}catch(e){}};
 document.addEventListener('change',save);
 addEventListener('beforeunload',save);

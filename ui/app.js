@@ -267,6 +267,7 @@ function openSet() {
   $('#stac').value=S.tac??1;
   $('#srep').value=S.rep??1;
   $('#sfx').value=S.fx??1;
+  $('#scrowd').value=S.crowd??1;
   syncSliderLabels();
   keyList();
   $('#set').classList.add('on');
@@ -282,6 +283,7 @@ $('#sf').onchange=e=>S.fm=e.target.value;
 $('#stac').onchange=e=>S.tac=+e.target.value;
 $('#srep').onchange=e=>S.rep=+e.target.value;
 $('#sfx').onchange=e=>S.fx=+e.target.value;
+$('#scrowd').onchange=e=>{S.crowd=+e.target.value;if(typeof applyCrowd==='function')applyCrowd()};
 
 let rb=null;
 const kn=c=>c.replace('Key','').replace('Left','').replace('Right','').replace('Space','Espacio');

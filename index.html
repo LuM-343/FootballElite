@@ -527,7 +527,7 @@
                 <span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">volume_up</span>
                 <h2 id="heading-audio">Audio de estadio</h2>
               </div>
-              <span class="fe-mono-count">MEZCLA</span>
+              <span class="fe-mono-count">AMBIENTE</span>
             </header>
 
             <label class="fe-range-row" for="sm">
@@ -540,6 +540,14 @@
               <input type="range" id="sx" min="0" max="1" step=".05">
               <span class="fe-range-val" id="sxv">70%</span>
             </label>
+            <div class="fe-set-row">
+              <label for="scrowd">Hinchas en tribuna</label>
+              <select id="scrowd" class="fe-select">
+                <option value="0">Pocos</option>
+                <option value="1">Normal</option>
+                <option value="2">Muchos</option>
+              </select>
+            </div>
           </section>
 
           <section class="fe-set-panel grow" aria-labelledby="heading-partido">
