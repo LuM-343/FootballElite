@@ -139,6 +139,7 @@ function kickoff(ti) {
   g.throw=null;
   g.throwT=0;
   g.throwKind=null;
+  g.showMate=null;
   sfx.whistle()
 }
 function second() {
@@ -159,6 +160,7 @@ function pickMate(p,hint,long) {
     let od=1e9;
     for(const o of O.pl)od=Math.min(od,dist(o,q));
     let s=(hint?((q.x-p.x)*hint.x+(q.y-p.y)*hint.y)/d*1.6:(q.x-p.x)*T.dir/W*1.35)+Math.min(od,160)/140-d/(long?-600:600);
+    if(g.showMate===q&&g.throwKind==='sidel')s+=.65;
     if(p.tm===0&&g.tac0===2)s+=(q.x-p.x)*T.dir/W*.35;
     if(q.role==='G')s-=1;
     if(s>bs) {
@@ -202,15 +204,45 @@ function doPass(p,D,hint,long) {
   return q
 }
 function throwMate(p,hint) {
-  const g=G,q=pickMate(p,hint,false);
+  const g=G,sh=g.showMate&&g.showMate!==p?g.showMate:null;
+  if(!hint&&sh)return sh;
+  if(sh) {
+    const dx=sh.x-p.x,dy=sh.y-p.y,d=Math.hypot(dx,dy)||1;
+    if((dx*hint.x+dy*hint.y)/d>.45)return sh
+  }
+  const q=pickMate(p,hint,false);
   if(q)return q;
   return g.tm[p.tm].pl.filter(x=>x!==p).sort((a,c)=>dist(p,a)-dist(p,c))[0]||null
 }
+function throwShow(tk) {
+  const g=G,T=g.tm[tk.tm],b=g.ball,iy=b.y<H/2?1:-1,fw=T.dir;
+  const sx=cl(b.x+fw*50,50,W-50),sy=cl(b.y+iy*82,50,H-50);
+  let best=null,bs=1e9;
+  for(const q of T.pl) {
+    if(q===tk||q.role==='G')continue;
+    let od=1e9;
+    for(const o of g.tm[1-tk.tm].pl)od=Math.min(od,dist(o,q));
+    const s=Math.hypot(q.x-sx,q.y-sy)-Math.min(od,100)*.7;
+    if(s<bs) {
+      bs=s;
+      best=q
+    }
+  }
+  if(!best)return null;
+  g.showMate=best;
+  best.hx=best.tx=best.sx=sx;
+  best.hy=best.ty=best.sy=sy;
+  best.run=true;
+  return best
+}
 function throwIn(p,hint) {
-  const g=G,q=throwMate(p,hint);
+  const g=G,sh=g.showMate;
+  let q=!hint&&sh&&sh!==p?sh:throwMate(p,hint);
+  if(!q&&sh&&sh!==p)q=sh;
   g.throw=null;
   g.throwT=0;
   g.throwKind=null;
+  g.showMate=null;
   if(!q)return null;
   const d=dist(p,q);
   kickTo(p,q.x+q.vx*.4,q.y+q.vy*.4,Math.min(560,260+d*1.05),.012);
@@ -352,6 +384,7 @@ function slide(p) {
 }
 function slideCheck() {
   const g=G,b=g.ball;
+  if(g.throw)return false;
   for(const p of g.all) {
     if(!(p.slT>0)||p.slHit)continue;
     const v=g.tm[1-p.tm].pl.find(q=>dist(q,p)<28&&dist(q,b)<34);
@@ -611,10 +644,12 @@ function restart(ti,x,y,gk,sidel,corner) {
   g.throw=null;
   g.throwT=0;
   g.throwKind=null;
+  g.showMate=null;
   if(sidel||corner) {
     g.throw=tk;
     g.throwKind=corner?'corner':'sidel';
     if(corner)cornerSetup(ti,tk);
+    else throwShow(tk);
     msg(corner?'Córner · debes pasar':'Saque lateral · debes pasar')
   }
   g.mode='rs';
@@ -758,6 +793,7 @@ function penalty(ti) {
   g.throw=null;
   g.throwT=0;
   g.throwKind=null;
+  g.showMate=null;
   g.mode='rs';
   g.wait=1.6;
   msg('¡PENAL!')
@@ -1001,6 +1037,25 @@ function step(dt) {
       if(qd<mz) {
         q.x=tk.x+(qd>.01?qx/qd:1)*mz;
         q.y=tk.y+(qd>.01?qy/qd:0)*mz;
+        q.vx=q.vy=0
+      }
+    }
+  }
+  if(g.throw&&g.throwKind==='sidel') {
+    const tk=g.throw,sh=g.showMate,iy=tk.y<H/2?1:-1,mz=64;
+    if(sh) {
+      sh.tx=sh.hx;
+      sh.ty=sh.hy;
+      sh.sx=sh.hx;
+      sh.sy=sh.hy;
+      sh.run=true
+    }
+    for(const q of g.all) {
+      if(q===tk)continue;
+      const qx=q.x-tk.x,qy=q.y-tk.y,qd=Math.hypot(qx,qy);
+      if(qd<mz) {
+        q.x=cl(tk.x+(qd>.01?qx/qd:0)*mz,4,W-4);
+        q.y=cl(tk.y+(qd>.01?qy/qd:iy)*mz,4,H-4);
         q.vx=q.vy=0
       }
     }
@@ -1273,7 +1328,8 @@ function trSet() {
     g.wait=1;
     g.throw=null;
     g.throwT=0;
-    g.throwKind=null
+    g.throwKind=null;
+    g.showMate=null
   }
 }
 function trNext(m) {
@@ -1636,7 +1692,21 @@ function draw() {
     ctx.lineWidth=1.5;
     ctx.strokeRect(tk.x-tw/2,tk.y-64,tw,18);
     ctx.fillStyle='#ffd54a';
-    ctx.fillText(txt,tk.x,tk.y-51)
+    ctx.fillText(txt,tk.x,tk.y-51);
+    if(g.throwKind==='sidel'&&g.showMate&&tk.tm===0) {
+      const q=g.showMate,pu=1+Math.sin(tt*6)*.1;
+      ctx.strokeStyle='#ffd54a';
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(q.x,q.y,20*pu,0,7);
+      ctx.stroke();
+      ctx.fillStyle='#ffd54a';
+      ctx.beginPath();
+      ctx.moveTo(q.x,q.y-27);
+      ctx.lineTo(q.x-6,q.y-37);
+      ctx.lineTo(q.x+6,q.y-37);
+      ctx.fill()
+    }
   }
   ctx.fillStyle='rgba(0,0,0,.35)';
   ctx.beginPath();
