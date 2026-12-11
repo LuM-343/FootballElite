@@ -113,6 +113,8 @@ function kickoff(ti) {
   g.mode='kick';
   g.wait=1.3;
   g.ko=ti;
+  g.throw=null;
+  g.throwT=0;
   sfx.whistle()
 }
 function second() {
@@ -173,6 +175,21 @@ function doPass(p,D,hint,long) {
   const d=dist(p,q),T=G.tm[p.tm],O=G.tm[1-p.tm],dr=T.dir,xs=O.pl.map(o=>o.x*dr).sort((a,c)=>c-a),offs=(q.x-W/2)*dr>0&&q.x*dr>xs[1]&&q.x*dr>p.x*dr+5;
   kickTo(p,q.x+q.vx*.4,q.y+q.vy*.4,Math.min(long?720:600,(long?300:230)+d*1.15),.01+(100-T.t.mi)*.0016*D.e);
   G.off=offs?{q,t:p.tm}:null;
+  return q
+}
+function throwMate(p,hint) {
+  const g=G,q=pickMate(p,hint,false);
+  if(q)return q;
+  return g.tm[p.tm].pl.filter(x=>x!==p).sort((a,c)=>dist(p,a)-dist(p,c))[0]||null
+}
+function throwIn(p,hint) {
+  const g=G,q=throwMate(p,hint);
+  g.throw=null;
+  g.throwT=0;
+  if(!q)return null;
+  const d=dist(p,q);
+  kickTo(p,q.x+q.vx*.4,q.y+q.vy*.4,Math.min(560,260+d*1.05),.012);
+  if(p.tm===0)g.ctrl=q;
   return q
 }
 function doShoot(p,D,ty,err) {
@@ -389,6 +406,13 @@ function act(n) {
   const g=G,p=g.ctrl,b=g.ball;
   if(!g||g.mode!=='play'||g.paused)return;
   const T=g.tm[0],D={e:.5},near=dist(p,b)<44;
+  if(g.throw===p) {
+    if(n==='pass'||n==='long') {
+      const d=inDir();
+      throwIn(p,(d.x||d.y)?d:{x:Math.cos(p.fa),y:Math.sin(p.fa)})
+    }
+    return
+  }
   if(n==='swap') {
     const q=T.pl.filter(q=>q!==p&&q.role!=='G').sort((a,c)=>dist(a,b)-dist(c,b))[0];
     if(q) {
@@ -431,6 +455,7 @@ function contacts(dt) {
   const g=G,b=g.ball,T=g.tm;
   for(const p of g.all) {
     if(p.cd>0||(g.pen&&p.role!=='G'))continue;
+    if(g.throw&&p!==g.throw)continue;
     const d=dist(p,b),gk=p.role==='G';
     if(d>(gk?(b.team!==p.tm&&Math.hypot(b.vx,b.vy)>250?38:22):(p===g.ctrl?R+7:R+2)))continue;
     if(g.off) {
@@ -518,7 +543,7 @@ function ballMove(dt,net) {
   }
 }
 const rf=(v,lo,hi)=>v<lo?cl(2*lo-v,lo,hi):v>hi?cl(2*hi-v,lo,hi):v;
-function restart(ti,x,y,gk) {
+function restart(ti,x,y,gk,sidel) {
   const g=G,b=g.ball,Tm=g.tm[ti],tk=gk?Tm.pl[0]:Tm.pl.slice(1).sort((a,c)=>dist(a,{x,y})-dist(c,{x,y}))[0];
   if(!gk) {
     x=cl(x,18,W-18);
@@ -546,6 +571,12 @@ function restart(ti,x,y,gk) {
     }
   }
   if(ti===0&&!gk)g.ctrl=tk;
+  g.throw=null;
+  g.throwT=0;
+  if(sidel) {
+    g.throw=tk;
+    msg('Saque lateral · debes pasar')
+  }
   g.mode='rs';
   g.wait=.8;
   sfx.whistle();
@@ -626,7 +657,7 @@ function bounds() {
   }
   if(b.y<0||b.y>H) {
     const lt=b.last?b.last.tm:b.team;
-    restart(1-lt,cl(b.x,25,W-25),b.y<0?6:H-6)
+    restart(1-lt,cl(b.x,25,W-25),b.y<0?6:H-6,false,true)
   }
 }
 function msg(t) {
@@ -684,6 +715,8 @@ function penalty(ti) {
   g.ctrl=ti===0?tk:g.tm[0].pl[0];
   g.off=null;
   g.adv=null;
+  g.throw=null;
+  g.throwT=0;
   g.mode='rs';
   g.wait=1.6;
   msg('¡PENAL!')
@@ -901,12 +934,22 @@ function step(dt) {
       g.fk=0
     }
   }else g.pt=0;
-  if(g.ctrl)human(dt);
+  if(g.throw) {
+    const tk=g.throw,th=g.throwT=(g.throwT||0)+dt;
+    b.lock=Math.max(b.lock,.4);
+    tk.vx=tk.vy=0;
+    if(tk.tm===0) {
+      const d=inDir();
+      if(d.x||d.y)tk.fa=Math.atan2(d.y,d.x);
+      if(th>4)throwIn(tk)
+    }else if(th>.7)throwIn(tk)
+  }
+  if(g.ctrl&&g.ctrl!==g.throw)human(dt);
   if(g.pen&&g.pen.tm===1) {
     const k=g.pen,og=g.tm[1].dir>0?W:0;
     g.fk&&Math.abs(k.x-og)>360?doPass(k,DF[S.diff]):doShoot(k,DF[S.diff],null,g.fk?.06:undefined)
   }
-  for(const p of g.all)if(p!==g.ctrl&&!(g.pen&&p!==g.pen&&p.role!=='G'))ai(p,dt);
+  for(const p of g.all)if(p!==g.ctrl&&p!==g.throw&&!(g.pen&&p!==g.pen&&p.role!=='G'))ai(p,dt);
   const N=g.all.length;
   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++) {
     const a=g.all[i],c=g.all[j],d=dist(a,c);
@@ -1172,7 +1215,9 @@ function trSet() {
     t.fa=0;
     g.ctrl=t;
     g.mode='rs';
-    g.wait=1
+    g.wait=1;
+    g.throw=null;
+    g.throwT=0
   }
 }
 function trNext(m) {
@@ -1471,6 +1516,19 @@ function draw() {
     ctx.lineTo(c.x-6,c.y-36);
     ctx.lineTo(c.x+6,c.y-36);
     ctx.fill()
+  }
+  if(g.throw) {
+    const tk=g.throw,txt=tk.tm===0?'SAQUE LATERAL · PASA':'SAQUE LATERAL';
+    ctx.font='bold 10px sans-serif';
+    ctx.textAlign='center';
+    const tw=ctx.measureText(txt).width+18;
+    ctx.fillStyle='#0b1118e6';
+    ctx.fillRect(tk.x-tw/2,tk.y-64,tw,18);
+    ctx.strokeStyle='#ffd54a';
+    ctx.lineWidth=1.5;
+    ctx.strokeRect(tk.x-tw/2,tk.y-64,tw,18);
+    ctx.fillStyle='#ffd54a';
+    ctx.fillText(txt,tk.x,tk.y-51)
   }
   ctx.fillStyle='rgba(0,0,0,.35)';
   ctx.beginPath();
