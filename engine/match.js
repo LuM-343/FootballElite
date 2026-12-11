@@ -115,6 +115,7 @@ function kickoff(ti) {
   g.ko=ti;
   g.throw=null;
   g.throwT=0;
+  g.throwKind=null;
   sfx.whistle()
 }
 function second() {
@@ -186,11 +187,24 @@ function throwIn(p,hint) {
   const g=G,q=throwMate(p,hint);
   g.throw=null;
   g.throwT=0;
+  g.throwKind=null;
   if(!q)return null;
   const d=dist(p,q);
   kickTo(p,q.x+q.vx*.4,q.y+q.vy*.4,Math.min(560,260+d*1.05),.012);
   if(p.tm===0)g.ctrl=q;
   return q
+}
+function cornerSetup(ti,tk) {
+  const g=G,T=g.tm[ti],og=T.dir>0?W:0,d=T.dir;
+  const spots=[[110,H/2],[40,H/2-58],[40,H/2+58],[78,H/2-112],[78,H/2+112],[145,H/2-40],[145,H/2+40]];
+  T.pl.filter(p=>p!==tk&&p.role!=='G').forEach((p,i)=> {
+    const [off,y]=spots[i%spots.length];
+    p.x=cl(og-d*off,4,W-4);
+    p.y=cl(y,4,H-4);
+    p.vx=p.vy=0;
+    p.cd=0;
+    p.fa=d>0?0:Math.PI
+  })
 }
 function doShoot(p,D,ty,err) {
   const g=G,T=g.tm[p.tm],kp=g.tm[1-p.tm].pl[0],og=T.dir>0?W:0;
@@ -543,7 +557,7 @@ function ballMove(dt,net) {
   }
 }
 const rf=(v,lo,hi)=>v<lo?cl(2*lo-v,lo,hi):v>hi?cl(2*hi-v,lo,hi):v;
-function restart(ti,x,y,gk,sidel) {
+function restart(ti,x,y,gk,sidel,corner) {
   const g=G,b=g.ball,Tm=g.tm[ti],tk=gk?Tm.pl[0]:Tm.pl.slice(1).sort((a,c)=>dist(a,{x,y})-dist(c,{x,y}))[0];
   if(!gk) {
     x=cl(x,18,W-18);
@@ -573,12 +587,15 @@ function restart(ti,x,y,gk,sidel) {
   if(ti===0&&!gk)g.ctrl=tk;
   g.throw=null;
   g.throwT=0;
-  if(sidel) {
+  g.throwKind=null;
+  if(sidel||corner) {
     g.throw=tk;
-    msg('Saque lateral · debes pasar')
+    g.throwKind=corner?'corner':'sidel';
+    if(corner)cornerSetup(ti,tk);
+    msg(corner?'Córner · debes pasar':'Saque lateral · debes pasar')
   }
   g.mode='rs';
-  g.wait=.8;
+  g.wait=corner?1.1:.8;
   sfx.whistle();
   return tk
 }
@@ -651,7 +668,7 @@ function bounds() {
     const def=(b.x<0)===(g.tm[0].dir>0)?0:1,lt=b.last?b.last.tm:b.team;
     if(lt===def) {
       g.tm[1-def].corners++;
-      restart(1-def,b.x<0?8:W-8,b.y<H/2?8:H-8)
+      restart(1-def,b.x<0?8:W-8,b.y<H/2?8:H-8,false,false,true)
     }else restart(def,b.x<0?45:W-45,H/2,true);
     return
   }
@@ -717,6 +734,7 @@ function penalty(ti) {
   g.adv=null;
   g.throw=null;
   g.throwT=0;
+  g.throwKind=null;
   g.mode='rs';
   g.wait=1.6;
   msg('¡PENAL!')
@@ -938,6 +956,7 @@ function step(dt) {
     const tk=g.throw,th=g.throwT=(g.throwT||0)+dt;
     b.lock=Math.max(b.lock,.4);
     tk.vx=tk.vy=0;
+    if(g.throwKind==='corner')for(const q of g.tm[tk.tm].pl)if(q!==tk&&q.role!=='G')q.vx=q.vy=0;
     if(tk.tm===0) {
       const d=inDir();
       if(d.x||d.y)tk.fa=Math.atan2(d.y,d.x);
@@ -949,7 +968,20 @@ function step(dt) {
     const k=g.pen,og=g.tm[1].dir>0?W:0;
     g.fk&&Math.abs(k.x-og)>360?doPass(k,DF[S.diff]):doShoot(k,DF[S.diff],null,g.fk?.06:undefined)
   }
-  for(const p of g.all)if(p!==g.ctrl&&p!==g.throw&&!(g.pen&&p!==g.pen&&p.role!=='G'))ai(p,dt);
+  const holdCorner=g.throw&&g.throwKind==='corner'?g.tm[g.throw.tm]:null;
+  for(const p of g.all)if(p!==g.ctrl&&p!==g.throw&&!(holdCorner===g.tm[p.tm]&&p.role!=='G')&&!(g.pen&&p!==g.pen&&p.role!=='G'))ai(p,dt);
+  if(g.throw&&g.throwKind==='corner') {
+    const tk=g.throw,mz=90;
+    for(const q of g.tm[1-tk.tm].pl) {
+      if(q.role==='G')continue;
+      const qx=q.x-tk.x,qy=q.y-tk.y,qd=Math.hypot(qx,qy);
+      if(qd<mz) {
+        q.x=tk.x+(qd>.01?qx/qd:1)*mz;
+        q.y=tk.y+(qd>.01?qy/qd:0)*mz;
+        q.vx=q.vy=0
+      }
+    }
+  }
   const N=g.all.length;
   for(let i=0;i<N;i++)for(let j=i+1;j<N;j++) {
     const a=g.all[i],c=g.all[j],d=dist(a,c);
@@ -1217,7 +1249,8 @@ function trSet() {
     g.mode='rs';
     g.wait=1;
     g.throw=null;
-    g.throwT=0
+    g.throwT=0;
+    g.throwKind=null
   }
 }
 function trNext(m) {
@@ -1518,7 +1551,7 @@ function draw() {
     ctx.fill()
   }
   if(g.throw) {
-    const tk=g.throw,txt=tk.tm===0?'SAQUE LATERAL · PASA':'SAQUE LATERAL';
+    const tk=g.throw,txt=g.throwKind==='corner'?(tk.tm===0?'CÓRNER · PASA':'CÓRNER'):(tk.tm===0?'SAQUE LATERAL · PASA':'SAQUE LATERAL');
     ctx.font='bold 10px sans-serif';
     ctx.textAlign='center';
     const tw=ctx.measureText(txt).width+18;
