@@ -122,7 +122,8 @@ function szr() {
   $('#sz').innerHTML='<div class=fmts>'+[
     [null,'Torneo libre','Elige 4, 8, 16 o 32 clubes al azar.','public'],
     ['eu','Copa Europea','16 grandes de Europa.','emoji_events'],
-    ['sa','Copa Libertadores','16 grandes de Sudamérica.','emoji_events']
+    ['sa','Copa Libertadores','16 grandes de Sudamérica.','emoji_events'],
+    ['ca','Central American Cup','16 clubes de Centroamérica.','emoji_events']
   ].map(([k,n,d,ic])=> {
     const on=k==tcup;
     return`<button type="button" class="fmt ${on?'on':''}" data-c="${k}"><div class=fmt-body><div class=fmt-title-row><b>${n}</b>${on?'<span class=fmt-active-badge>ACTIVO</span>':''}</div><small>${d}</small></div><span class="material-symbols-outlined" style="font-size:24px;color:${on?'var(--primary)':'var(--secondary)'}" aria-hidden="true">${ic}</span></button>`
@@ -208,7 +209,7 @@ $('#club-search').oninput=e=>{
 function grid() {
   $('#ch').textContent=cmode?'Elige tu club · Modo carrera':tmode?(tcup?'Elige tu club · '+CUPS[tcup].n:'Elige tu club para el torneo'):cur?'Elige al rival':'Elige tu club';
   $('#club-sub').textContent=cmode
-    ?'MODO CARRERA · 1.ª Y 2.ª DIVISIÓN EN 7 PAÍSES'
+    ?'MODO CARRERA · LIGAS DE 13 PAÍSES Y COPAS CONTINENTALES'
     :tmode
       ?'ELIMINATORIA DIRECTA · SELECCIONA FORMATO Y PARTICIPANTE'
       :`PARTIDO RÁPIDO · ${T.length} CLUBES EN ${new Set(T.map(x=>x.lg)).size} LIGAS`;

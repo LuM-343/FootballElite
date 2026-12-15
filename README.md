@@ -2,7 +2,7 @@
 
 # ⚽ FOOTBALL ELITE
 
-**Juego de fútbol 2D en el navegador con 332 clubes, torneos de hasta 32 equipos y un Modo Carrera de 10 temporadas.**
+**Juego de fútbol 2D en el navegador con 400 clubes, torneos de hasta 32 equipos y un Modo Carrera de 10 temporadas.**
 
 [![HTML5](https://img.shields.io/badge/HTML5-Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
 [![CSS3](https://img.shields.io/badge/CSS3-Estilos-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#)
@@ -20,7 +20,7 @@
 
 | Característica | Detalle |
 | :--- | :--- |
-| 🏟️ **332 Clubes** | Equipos de múltiples ligas del mundo con colores, equipaciones y valoraciones propias. |
+| 🏟️ **400 Clubes** | Equipos de múltiples ligas del mundo con colores, equipaciones y valoraciones propias. |
 | 🎮 **4 Modos de Juego** | Partido rápido, Entrenamiento, Torneo eliminatorio y Modo Carrera completo. |
 | 🧠 **IA y Tácticas** | 4 niveles de dificultad (*Fácil, Normal, Difícil, Experto*), 6 formaciones y 3 tácticas ajustables en vivo. |
 | 🔊 **Audio Inmersivo** | Música y efectos sintetizados con **WebAudio** + cánticos de hinchada en el estadio. |
@@ -32,7 +32,7 @@
 ## 🕹️ Modos de juego
 
 ### ⚡ Partido rápido
-Elige entre los **332 clubes** disponibles, ajusta duración, formación y táctica, y salta directo a la cancha.
+Elige entre los **400 clubes** disponibles, ajusta duración, formación y táctica, y salta directo a la cancha.
 
 ### 🎯 Entrenamiento
 Practica situaciones clave con tu último club seleccionado (o el Real Madrid por defecto):
@@ -41,12 +41,13 @@ Practica situaciones clave con tu último club seleccionado (o el Real Madrid po
 - **Tiros libres**
 
 ### 🏆 Torneo
-Eliminatoria directa de **4, 8, 16 o 32 equipos** con llave visual y soporte para guardar y continuar el torneo en cualquier momento.
+Eliminatoria directa de **4, 8, 16 o 32 equipos** con llave visual y soporte para guardar y continuar el torneo en cualquier momento. Incluye presets de **Copa Europea**, **Copa Libertadores** y **Central American Cup**.
 
 ### 📈 Modo Carrera
 Construye una dinastía a lo largo de **10 temporadas**:
-- Ligas de **20 clubes** a ida y vuelta (**38 jornadas**).
+- Ligas de **10 a 20 clubes** a ida y vuelta (**18 a 38 jornadas**).
 - **1.ª y 2.ª división en 7 ligas**, copa nacional y copas internacionales con fase de grupos de 4.
+- **6 ligas de Centroamérica** (Guatemala, Honduras, El Salvador, Nicaragua, Costa Rica y Panamá) y la **Central American Cup**, con los **escudos reales** de sus 68 clubes.
 - Plantillas persistentes, mercado de fichajes y evolución de jugadores.
 - **3 ranuras de guardado** + exportación e importación de respaldos `.json`.
 
@@ -69,7 +70,9 @@ FootballElite/
 ├── index.html          # Interfaz principal y pantallas del juego
 ├── styles.css          # Estilos, animaciones y diseño responsivo
 ├── data/
-│   └── clubs.js        # Base de datos de los 332 clubes y utilidades
+│   └── clubs.js        # Base de datos de los 400 clubes y utilidades
+├── assets/
+│   └── crests/         # Escudos reales de los 68 clubes centroamericanos (.webp)
 ├── engine/
 │   └── match.js        # Motor de partido 2D en HTML5 Canvas, física e IA
 ├── modes/

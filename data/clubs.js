@@ -331,11 +331,79 @@ Gimnasia Jujuy|GIJ|Argentina|Primera Nac.|67,67,66|#7fc9ee,#fff,1|#fff,#7fc9ee,0
 Club Brujas|BRU|Bélgica|Jupiler Pro|76,75,74|#1b3f9b,#111,1|#fff,#1b3f9b,0
 RSC Anderlecht|AND|Bélgica|Jupiler Pro|74,73,72|#6a2a8a,#fff,0|#fff,#6a2a8a,0
 Union Saint-Gilloise|USG|Bélgica|Jupiler Pro|74,73,73|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
-KRC Genk|GNK|Bélgica|Jupiler Pro|73,72,71|#1b3f9b,#fff,0|#fff,#1b3f9b,0`;
+KRC Genk|GNK|Bélgica|Jupiler Pro|73,72,71|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Antigua GFC|ATG|Guatemala|Liga Nacional GUA|69,68,66|#16a34a,#fff,1|#6a2a8a,#fff,0|#16a34a,#fff,3|assets/crests/ATG.webp
+Aurora FC|AUR|Guatemala|Liga Nacional GUA|62,58,56|#f7d417,#111,1|#fff,#111,0|#f7d417,#111,3|assets/crests/AUR.webp
+Cobán Imperial|COB|Guatemala|Liga Nacional GUA|60,59,58|#2563eb,#fff,0|#fff,#2563eb,0|#2563eb,#fff,3|assets/crests/COB.webp
+Comunicaciones|CMS|Guatemala|Liga Nacional GUA|60,63,60|#fff,#111,0|#1b3f9b,#f7d417,0|#2563eb,#fff,3|assets/crests/CMS.webp
+Guastatoya|GUA2|Guatemala|Liga Nacional GUA|64,61,60|#16a34a,#f7d417,1|#111,#f7d417,0|#16a34a,#f7d417,3|assets/crests/GUA2.webp
+Malacateco|MCT|Guatemala|Liga Nacional GUA|54,56,57|#dc2626,#fff,0|#111,#fff,0|#dc2626,#fff,3|assets/crests/MCT.webp
+Marquense|MRQ|Guatemala|Liga Nacional GUA|56,57,59|#f7d417,#16a34a,0|#111,#f7d417,0|#f7d417,#dc2626,3|assets/crests/MRQ.webp
+Deportivo Mixco|MIX|Guatemala|Liga Nacional GUA|68,65,62|#ffb6c1,#111,0|#166534,#ffb6c1,0|#ffb6c1,#111,3|assets/crests/MIX.webp
+CSD Municipal|MUN2|Guatemala|Liga Nacional GUA|67,68,70|#dc2626,#2563eb,0|#2563eb,#fff,0|#dc2626,#2563eb,3|assets/crests/MUN2.webp
+San Pedro|SPD|Guatemala|Liga Nacional GUA|60,60,61|#dc2626,#f7d417,0|#9333ea,#f7d417,0|#dc2626,#f7d417,3|assets/crests/SPD.webp
+Suchitepéquez|SUC|Guatemala|Liga Nacional GUA|56,52,51|#2563eb,#fff,2|#fff,#2563eb,0|#2563eb,#fff,2|assets/crests/SUC.webp
+Xelajú MC|XEL|Guatemala|Liga Nacional GUA|70,67,65|#dc2626,#2563eb,2|#2563eb,#dc2626,0|#dc2626,#2563eb,2|assets/crests/XEL.webp
+CD Olimpia|OLI2|Honduras|Liga Nacional HON|71,70,69|#fff,#fff,0|#dc2626,#fff,0|#fff,#2563eb,3|assets/crests/OLI2.webp
+FC Motagua|MOT|Honduras|Liga Nacional HON|69,69,68|#1e3a5f,#fff,0|#7dd3fc,#1e3a5f,0|#1e3a5f,#fff,3|assets/crests/MOT.webp
+CD Marathón|MRT|Honduras|Liga Nacional HON|67,68,69|#16a34a,#fff,0|#fff,#16a34a,0|#16a34a,#fff,3|assets/crests/MRT.webp
+Real España|RES|Honduras|Liga Nacional HON|68,68,67|#f7d417,#111,1|#111,#f7d417,0|#f7d417,#111,3|assets/crests/RES.webp
+Platense (Honduras)|PLA2|Honduras|Liga Nacional HON|55,56,56|#fff,#16a34a,0|#16a34a,#fff,0|#fff,#16a34a,3|assets/crests/PLA2.webp
+Olancho FC|OLA|Honduras|Liga Nacional HON|61,60,60|#84cc16,#2563eb,0|#2563eb,#84cc16,0|#84cc16,#2563eb,3|assets/crests/OLA.webp
+CD Choloma|CHO|Honduras|Liga Nacional HON|56,56,56|#dc2626,#111,1|#111,#dc2626,0|#dc2626,#111,3|assets/crests/CHO.webp
+Juticalpa FC|JUT|Honduras|Liga Nacional HON|52,52,52|#16a34a,#fff,4|#fff,#16a34a,0|#16a34a,#fff,4|assets/crests/JUT.webp
+Lobos UPNFM|LOB|Honduras|Liga Nacional HON|57,59,58|#ff6b00,#2563eb,0|#2563eb,#ff6b00,0|#ff6b00,#2563eb,3|assets/crests/LOB.webp
+Génesis Policía Nacional|GPN|Honduras|Liga Nacional HON|59,60,60|#7dd3fc,#1e3a5f,0|#1e3a5f,#7dd3fc,0|#7dd3fc,#1e3a5f,3|assets/crests/GPN.webp
+Atlético Independiente (Siguatepeque)|ATI|Honduras|Liga Nacional HON|56,57,57|#dc2626,#111,0|#111,#dc2626,0|#dc2626,#111,3|assets/crests/ATI.webp
+Estrella Roja FC|ESR|Honduras|Liga Nacional HON|56,56,55|#dc2626,#fff,0|#fff,#dc2626,0|#dc2626,#fff,3|assets/crests/ESR.webp
+Águila|AGU|El Salvador|Liga Primera ESA|64,60,59|#ff6b00,#111,1|#111,#ff6b00,0|#ff6b00,#111,3|assets/crests/AGU.webp
+Alianza FC (El Salvador)|ALZ|El Salvador|Liga Primera ESA|62,63,62|#fff,#7dd3fc,0|#7dd3fc,#fff,0|#fff,#2563eb,3|assets/crests/ALZ.webp
+Atlético Balboa|BAL|El Salvador|Liga Primera ESA|58,57,56|#dc2626,#111,0|#111,#dc2626,0|#dc2626,#111,3|assets/crests/BAL.webp
+Cacahuatique|CAC|El Salvador|Liga Primera ESA|56,55,54|#dc2626,#2563eb,0|#2563eb,#dc2626,0|#dc2626,#2563eb,3|assets/crests/CAC.webp
+CD FAS|FAS|El Salvador|Liga Primera ESA|65,64,65|#2563eb,#dc2626,3|#fff,#2563eb,0|#dc2626,#2563eb,3|assets/crests/FAS.webp
+Luis Ángel Firpo|LAF|El Salvador|Liga Primera ESA|64,64,65|#fff,#2563eb,4|#2563eb,#fff,0|#2563eb,#dc2626,3|assets/crests/LAF.webp
+Fuerte San Francisco|FSF|El Salvador|Liga Primera ESA|52,53,53|#2563eb,#fff,0|#fff,#2563eb,0|#2563eb,#fff,3|assets/crests/FSF.webp
+INCA-Aruba|INC|El Salvador|Liga Primera ESA|52,53,52|#2563eb,#f7d417,0|#f7d417,#2563eb,0|#2563eb,#f7d417,3|assets/crests/INC.webp
+Inter Santa Tecla|IST|El Salvador|Liga Primera ESA|61,62,62|#111,#84cc16,0|#84cc16,#111,0|#111,#84cc16,3|assets/crests/IST.webp
+Isidro Metapán|ISM|El Salvador|Liga Primera ESA|63,61,62|#2563eb,#fff,0|#fff,#2563eb,0|#2563eb,#fff,3|assets/crests/ISM.webp
+Municipal Limeño|LIM|El Salvador|Liga Primera ESA|59,60,60|#f7d417,#2563eb,0|#2563eb,#f7d417,0|#f7d417,#2563eb,3|assets/crests/LIM.webp
+Platense (El Salvador)|PLA3|El Salvador|Liga Primera ESA|56,56,56|#f7d417,#111,4|#111,#f7d417,0|#f7d417,#111,3|assets/crests/PLA3.webp
+ART Municipal Jalapa|JAL|Nicaragua|Liga Primera NCA|56,57,57|#f7d417,#16a34a,0|#16a34a,#f7d417,0|#f7d417,#16a34a,3|assets/crests/JAL.webp
+Diriangén FC|DIR|Nicaragua|Liga Primera NCA|64,63,63|#fff,#111,1|#111,#fff,0|#111,#fff,3|assets/crests/DIR.webp
+Club Sport Sébaco|SEB|Nicaragua|Liga Primera NCA|59,58,59|#fff,#16a34a,0|#16a34a,#fff,0|#16a34a,#fff,3|assets/crests/SEB.webp
+Managua FC|MGA|Nicaragua|Liga Primera NCA|62,61,60|#2563eb,#f7d417,0|#f7d417,#2563eb,0|#2563eb,#f7d417,3|assets/crests/MGA.webp
+Matagalpa FC|MTG|Nicaragua|Liga Primera NCA|56,56,56|#f7d417,#16a34a,0|#16a34a,#f7d417,0|#f7d417,#16a34a,3|assets/crests/MTG.webp
+Rancho Santana FC|RST|Nicaragua|Liga Primera NCA|53,54,53|#ff6b00,#111,0|#111,#ff6b00,0|#ff6b00,#111,3|assets/crests/RST.webp
+Real Estelí|RLE|Nicaragua|Liga Primera NCA|65,64,64|#fff,#dc2626,1|#dc2626,#fff,0|#dc2626,#fff,3|assets/crests/RLE.webp
+San Marcos FC|SMF|Nicaragua|Liga Primera NCA|55,55,54|#f7d417,#111,0|#111,#f7d417,0|#f7d417,#111,3|assets/crests/SMF.webp
+UNAN Managua|UNM|Nicaragua|Liga Primera NCA|59,59,58|#dc2626,#f7d417,0|#2563eb,#f7d417,0|#dc2626,#f7d417,3|assets/crests/UNM.webp
+Walter Ferretti|WAF|Nicaragua|Liga Primera NCA|52,54,53|#dc2626,#111,1|#111,#dc2626,0|#dc2626,#111,3|assets/crests/WAF.webp
+LD Alajuelense|LDA|Costa Rica|Liga FPD CRC|72,72,70|#111,#dc2626,1|#fff,#dc2626,0|#dc2626,#111,3|assets/crests/LDA.webp
+CS Cartaginés|CTG|Costa Rica|Liga FPD CRC|67,66,68|#2563eb,#fff,0|#fff,#2563eb,0|#2563eb,#fff,3|assets/crests/CTG.webp
+CS Herediano|HER|Costa Rica|Liga FPD CRC|69,68,68|#dc2626,#f7d417,1|#f7d417,#dc2626,0|#dc2626,#f7d417,3|assets/crests/HER.webp
+Deportivo Saprissa|SAP|Costa Rica|Liga FPD CRC|70,71,69|#7a003c,#fff,0|#fff,#7a003c,0|#7a003c,#fff,3|assets/crests/SAP.webp
+Sporting FC|SFC|Costa Rica|Liga FPD CRC|60,62,61|#111,#fff,0|#fff,#111,0|#111,#fff,3|assets/crests/SFC.webp
+Puntarenas FC|PUN|Costa Rica|Liga FPD CRC|60,60,59|#ff6b00,#111,0|#111,#ff6b00,0|#ff6b00,#111,3|assets/crests/PUN.webp
+Pérez Zeledón|PZE|Costa Rica|Liga FPD CRC|57,57,58|#2563eb,#7dd3fc,0|#fff,#2563eb,0|#2563eb,#7dd3fc,3|assets/crests/PZE.webp
+AD San Carlos|SCA|Costa Rica|Liga FPD CRC|55,56,56|#dc2626,#2563eb,0|#2563eb,#dc2626,0|#dc2626,#2563eb,3|assets/crests/SCA.webp
+Inter San Carlos|ISC|Costa Rica|Liga FPD CRC|60,59,56|#166534,#ffd700,0|#ffd700,#166534,0|#166534,#ffd700,3|assets/crests/ISC.webp
+Escorpiones de Belén|ESC|Costa Rica|Liga FPD CRC|56,55,54|#f7d417,#2563eb,0|#2563eb,#f7d417,0|#2563eb,#f7d417,3|assets/crests/ESC.webp
+Plaza Amador|PAZ|Panamá|LPF PAN|69,69,69|#2563eb,#dc2626,0|#dc2626,#2563eb,0|#2563eb,#dc2626,3|assets/crests/PAZ.webp
+Alianza FC (Panamá)|ALP|Panamá|LPF PAN|56,57,57|#16a34a,#fff,1|#fff,#16a34a,0|#16a34a,#fff,3|assets/crests/ALP.webp
+UMECIT FC|UME|Panamá|LPF PAN|62,63,63|#2563eb,#7dd3fc,0|#7dd3fc,#fff,0|#1e3a5f,#7dd3fc,3|assets/crests/UME.webp
+Deportivo Árabe Unido|DAU|Panamá|LPF PAN|65,65,65|#2563eb,#fff,0|#fff,#2563eb,0|#2563eb,#fff,3|assets/crests/DAU.webp
+Tauro FC|TAU|Panamá|LPF PAN|61,62,61|#fff,#111,1|#111,#fff,0|#111,#fff,3|assets/crests/TAU.webp
+Sporting San Miguelito|SSM|Panamá|LPF PAN|59,60,60|#111,#dc2626,1|#dc2626,#111,0|#dc2626,#111,3|assets/crests/SSM.webp
+San Francisco FC|SFR|Panamá|LPF PAN|64,64,64|#dc2626,#fff,0|#fff,#dc2626,0|#dc2626,#fff,3|assets/crests/SFR.webp
+Veraguas United|VGU|Panamá|LPF PAN|61,62,61|#1e3a5f,#7dd3fc,0|#7dd3fc,#1e3a5f,0|#1e3a5f,#7dd3fc,3|assets/crests/VGU.webp
+CAI (Independiente)|CAI|Panamá|LPF PAN|60,60,61|#111,#b89b5e,0|#b89b5e,#111,0|#111,#b89b5e,3|assets/crests/CAI.webp
+CD Universitario|CDU|Panamá|LPF PAN|55,56,56|#2563eb,#f7d417,0|#f7d417,#2563eb,0|#2563eb,#f7d417,3|assets/crests/CDU.webp
+Herrera FC|HRR|Panamá|LPF PAN|54,55,54|#f7d417,#2563eb,0|#2563eb,#f7d417,0|#f7d417,#2563eb,3|assets/crests/HRR.webp
+Unión Coclé|UCO|Panamá|LPF PAN|51,50,49|#dc2626,#fff,0|#fff,#dc2626,0|#dc2626,#fff,3|assets/crests/UCO.webp`;
 const T=RAW.split('\n').map((l,i)=> {
-  const [n,a,c,lg,r,h,w]=l.split('|'),[at,mi,de]=r.split(',').map(Number),k=s=> {
+  const [n,a,c,lg,r,h,w,cr,img]=l.split('|'),[at,mi,de]=r.split(',').map(Number),k=s=> {
     const [x,y,p]=s.split(',');return{a:x,b:y,p:+p}
-  };return{id:i,n,a,c,lg,at,mi,de,ov:Math.round((at+mi+de)/3),h:k(h),w:k(w)}
+  };return{id:i,n,a,c,lg,at,mi,de,ov:Math.round((at+mi+de)/3),h:k(h),w:k(w),cr:cr?k(cr):null,img:img||null}
 });
 const rgb=h=> {
   h=h.slice(1);
@@ -354,8 +422,9 @@ const lum=c=> {
   return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11
 };
 const crest=(t,k)=> {
-  let o=k||t.h,{a,b,p}=o;
-  if(p==0&&lum(a)>=225) {
+  if(t.img)return`<img class=crest src="${t.img}" alt="">`;
+  let o=t.cr||k||t.h,{a,b,p}=o;
+  if(!t.cr&&p==0&&lum(a)>=225) {
     const nw=[...new Set([t.h.b,t.w.a,t.w.b].map(x=>x.toLowerCase()))].filter(c=>lum(c)<225);
     a=nw[0]||'#1b3f9b';
     b=nw[1]||'#fff';

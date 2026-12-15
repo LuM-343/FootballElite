@@ -12,7 +12,7 @@ const poi=l=> {
 };
 const RN=n=>({1:'Final',2:'Semifinales',4:'Cuartos de final',8:'Octavos de final',16:'Dieciseisavos'})[n];
 const CUPS= {
-  eu:{n:'Copa Europea',a:'RMA,BAR,ATM,MCI,LIV,ARS,BAY,BVB,PSG,INT,MIL,JUV,NAP,BEN,POR,AJX'.split(',')},sa:{n:'Copa Libertadores',a:'BOC,RIV,FLA,PAL,SAN,SAO,COR,FLU,CAM,GRE,PEN,NAC,COL,ANA,LDU,OLI'.split(',')}
+  eu:{n:'Copa Europea',a:'RMA,BAR,ATM,MCI,LIV,ARS,BAY,BVB,PSG,INT,MIL,JUV,NAP,BEN,POR,AJX'.split(',')},sa:{n:'Copa Libertadores',a:'BOC,RIV,FLA,PAL,SAN,SAO,COR,FLU,CAM,GRE,PEN,NAC,COL,ANA,LDU,OLI'.split(',')},ca:{n:'Central American Cup',a:'ATG,MIX,MUN2,XEL,OLI2,MOT,MRT,ALZ,FAS,LAF,DIR,RLE,LDA,CTG,HER,SAP,PAZ,ALP,UME'.split(',')}
 };
 const cupSet=k=>new Set(T.filter(t=>CUPS[k].a.includes(t.a)).map(t=>t.id));
 const pairs=ids=> {
