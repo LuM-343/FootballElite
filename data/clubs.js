@@ -405,6 +405,7 @@ const T=RAW.split('\n').map((l,i)=> {
     const [x,y,p]=s.split(',');return{a:x,b:y,p:+p}
   };return{id:i,n,a,c,lg,at,mi,de,ov:Math.round((at+mi+de)/3),h:k(h),w:k(w),cr:cr?k(cr):null,img:img||null}
 });
+initTeamNames(T);
 const rgb=h=> {
   h=h.slice(1);
   if(h.length==3)h=[...h].map(c=>c+c).join('');

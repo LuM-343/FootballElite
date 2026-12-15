@@ -49,6 +49,7 @@ Construye una dinastía a lo largo de **10 temporadas**:
 - **1.ª y 2.ª división en 7 ligas**, copa nacional y copas internacionales con fase de grupos de 4.
 - **6 ligas de Centroamérica** (Guatemala, Honduras, El Salvador, Nicaragua, Costa Rica y Panamá) y la **Central American Cup**, con los **escudos reales** de sus 68 clubes.
 - Plantillas persistentes, mercado de fichajes y evolución de jugadores.
+- Nombres adaptados a la región de cada club, sin nombres repetidos entre plantillas.
 - **3 ranuras de guardado** + exportación e importación de respaldos `.json`.
 
 ---

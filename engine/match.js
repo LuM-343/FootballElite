@@ -7,16 +7,7 @@ const FMS= {
   '2-2-2':FM,'3-2-1':[[.03,.5,'G',1],[.2,.25,'D',4],[.2,.5,'D',5],[.2,.75,'D',3],[.42,.33,'M',8],[.42,.67,'M',6],[.64,.5,'F',9]],'2-3-1':[[.03,.5,'G',1],[.2,.32,'D',4],[.2,.68,'D',5],[.4,.22,'M',7],[.42,.5,'M',8],[.4,.78,'M',6],[.64,.5,'F',9]],'3-1-2':[[.03,.5,'G',1],[.2,.22,'D',4],[.2,.5,'D',5],[.2,.78,'D',3],[.42,.5,'M',6],[.64,.33,'F',10],[.64,.67,'F',9]],'1-3-2':[[.03,.5,'G',1],[.19,.5,'D',5],[.38,.22,'M',7],[.4,.5,'M',8],[.38,.78,'M',6],[.64,.34,'F',10],[.64,.66,'F',9]],'2-1-3':[[.03,.5,'G',1],[.2,.32,'D',4],[.2,.68,'D',5],[.42,.5,'M',8],[.64,.22,'F',7],[.66,.5,'F',9],[.64,.78,'F',11]]
 };
 const TACN=['Defensivo','Equilibrado','Ofensivo'];
-const PNL= {
-  es:'García,Fernández,López,Martínez,Sánchez,Pérez,Gómez,Ruiz,Díaz,Hernández,Álvarez,Romero,Navarro,Torres,Domínguez,Gil,Serrano,Blanco,Molina,Ortega,Delgado,Castro,Ramos,Vega'.split(','),en:'Smith,Taylor,Walker,Wright,Johnson,Evans,Hughes,Bennett,Foster,Carter,Hall,Cooper,Bailey,Reid,Murray,Fletcher,Harrison,Palmer,Dixon,Barnes,Webb,Shaw,Grant,Mills'.split(','),it:'Rossi,Bianchi,Ferrari,Russo,Esposito,Romano,Colombo,Ricci,Marino,Greco,Bruno,Gallo,Conti,De Luca,Giordano,Mancini,Rizzo,Lombardi,Moretti,Barbieri,Fontana,Santoro,Leone,Villa'.split(','),de:'Müller,Schmidt,Schneider,Fischer,Weber,Meyer,Wagner,Becker,Hoffmann,Schulz,Koch,Richter,Klein,Wolf,Neumann,Schwarz,Zimmermann,Braun,Krüger,Lange,Werner,Krause,Lehmann,Vogel'.split(','),fr:'Martin,Bernard,Dubois,Thomas,Robert,Richard,Petit,Durand,Leroy,Moreau,Simon,Laurent,Lefebvre,Michel,David,Bertrand,Roux,Vincent,Fournier,Morel,Girard,André,Mercier,Blanc'.split(','),pt:'Silva,Santos,Ferreira,Pereira,Oliveira,Costa,Rodrigues,Martins,Jesus,Sousa,Fernandes,Gonçalves,Gomes,Lopes,Marques,Alves,Almeida,Ribeiro,Pinto,Carvalho,Teixeira,Moreira,Correia,Mendes'.split(','),nl:'De Jong,Van Dijk,Bakker,Visser,Smit,Meijer,De Boer,Mulder,Bos,Vos,Peters,Hendriks,Dekker,Brouwer,De Groot,Bosman,Kok,Jacobs,Jansen,Maas,Veen,Hoek,Prins,Willems'.split(','),ar:'Rodríguez,Álvarez,Benítez,Acosta,Medina,Herrera,Aguirre,Peralta,Sosa,Cabrera,Ledesma,Giménez,Paredes,Rojas,Maidana,Villalba,Correa,Ibáñez,Montiel,Funes,Barrios,Luna,Quiroga,Domínguez'.split(','),br:'Souza,Lima,Oliveira,Barbosa,Ribeiro,Nascimento,Cardoso,Araújo,Rocha,Moura,Batista,Dantas,Pacheco,Cavalcante,Duarte,Campos,Freitas,Nogueira,Machado,Rezende,Tavares,Borges,Siqueira,Bastos'.split(','),sa:'Suárez,Cáceres,Núñez,Techera,Vidal,Araya,Contreras,Sepúlveda,Muñoz,Valencia,Quintero,Cuesta,Mosquera,Caicedo,Estupiñán,Arce,Gamarra,Cardozo,Quispe,Huamán,Bentancur,Lemos,Zapata,Palacios'.split(','),xx:'Diallo,Traoré,Okafor,Mensah,Nakamura,Kim,Hassan,Mbaye,Camara,Eriksen,Larsen,Jensen,Lindqvist,Kowalski,Petrović,Ivanović,Yılmaz,Kaya,Demir,Campbell,Stewart,Kovalenko,Novak,Horvat'.split(',')
-};
-const PN=(t,j)=> {
-  const g= {
-    España:'es',Inglaterra:'en',Escocia:'en',Italia:'it',Alemania:'de',Francia:'fr',Portugal:'pt','Países Bajos':'nl',Argentina:'ar',Brasil:'br'
-  }
-  [t.c]||(['Uruguay','Chile','Colombia','Ecuador','Paraguay','Perú'].includes(t.c)?'sa':'xx'),L=PNL[(j+t.id)%5==0?'xx':g];
-  return 'ABCDEFGHJLMNPRSTV'[(t.id*3+j*5)%17]+'. '+L[(t.id*7+j*3)%L.length]
-};
+const PN=(t,j)=>teamName(t,j);
 const SK=['#f0c9a0','#c68642','#8d5524','#ffdbac'];
 const crowdN=()=>{const c=S.crowd??1;return c===0?{st:2200,a1:550,a2:150}:c===2?{st:12000,a1:1800,a2:1600}:{st:8000,a1:1300,a2:1000}};
 function sprite(k,gk) {

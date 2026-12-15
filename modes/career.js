@@ -1,28 +1,37 @@
 /* ===== MODO CARRERA ===== */
 const CL=['Premier','LaLiga','Serie A','Bundesliga','Ligue 1','Brasileirão','Liga Arg.'],ALL_CL=[...CL,'Championship','Segunda','Serie B','2. Bundesliga','Ligue 2','Série B Brasil','Primera Nac.','Liga Nacional GUA','Liga Nacional HON','Liga Primera ESA','Liga Primera NCA','Liga FPD CRC','LPF PAN'],CV=1,POS= {
   G:'<i class=pb data-p=G>POR</i>',D:'<i class=pb data-p=D>DEF</i>',M:'<i class=pb data-p=M>MED</i>',F:'<i class=pb data-p=F>DEL</i>'
-},NAT=['Brasil','Argentina','Francia','Portugal','Alemania','Países Bajos','Uruguay'],SN=['Silva','Gómez','Müller','Rossi','Martín','López','Costa','Pérez','Ferrari','Dubois','Jansen','Santos','Ruiz','Moreno','Kovač','Novak','Ramos','Torres','Bianchi','Fischer','Navarro','Diallo','Ortega','Castro','Vega','Herrera','Mendes','Álvarez','Keller','Lopes','Rey','Duarte','Ibáñez','Lemos','Bauer','Moretti','Cano','Nunes','Salazar','Pires'];
+};
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.round(rnd(a,b)),pick=a=>a[Math.random()*a.length|0],f1=v=>(+v).toFixed(1),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-let C=null,PID=0;
+let C=null,PID=0,NAME_USED=new Set();
+function nameInit() {
+  NAME_USED=new Set(NAME_RESERVED);
+  if(C) {
+    Object.values(C.sq||{}).forEach(q=>q.forEach(p=>NAME_USED.add(p.nm)));
+    (C.free||[]).forEach(p=>NAME_USED.add(p.nm))
+  }
+}
 T.forEach(t=>t.b0=[t.at,t.mi,t.de]);
 const rest=()=>T.forEach(t=> {
   t.at=t.b0[0];t.mi=t.b0[1];t.de=t.b0[2]
 });
 const valOf=(o,a)=>+(Math.pow(1.09,o-55)*3.6*(a<24?1.5:a>31?.5:1)).toFixed(1),salOf=v=>+(v*.07+.05).toFixed(2);
-function mkP(pos,base,age,club,nat,used) {
+function mkP(pos,base,age,club,nat,used,name) {
   const o=cl(Math.round(base+rnd(-7,7)),42,96);
   age=age||ri(18,35);
   const v=valOf(o,age);
-  let n;
-  do{n=String.fromCharCode(65+ri(0,25))+'. '+pick(SN)}while(used.has(n));
-  used.add(n);
+  nat=nat||pick(NAME_COUNTRIES);
+  const set=used||NAME_USED,n=name||newPlayerName(nat,set);
+  set.add(n);
+  if(name)NAME_USED.add(n);
   return {
-    id:'p'+(++PID),nm:n,age,nat:nat||pick(NAT),pos,ovr:o,pot:cl(o+(age<24?ri(3,12):age<28?ri(0,4):0),o,97),fit:100,mor:70,val:v,sal:salOf(v),con:ri(1,4),pj:0,gl:0,yc:0,rc:0,sus:0,frm:0,hs:[],club
+    id:'p'+(++PID),nm:n,age,nat,pos,ovr:o,pot:cl(o+(age<24?ri(3,12):age<28?ri(0,4):0),o,97),fit:100,mor:70,val:v,sal:salOf(v),con:ri(1,4),pj:0,gl:0,yc:0,rc:0,sus:0,frm:0,hs:[],club
   }
 }
 const genSq=id=> {
   const t=T[id],u=new Set();
-  return[['G',3,t.de],['D',5,t.de],['M',5,t.mi],['F',4,t.at]].flatMap(([pos,n,b])=>Array.from({length:n},()=>mkP(pos,b-3,0,id,Math.random()<.7?t.c:0,u)))
+  let j=0;
+  return[['G',3,t.de],['D',5,t.de],['M',5,t.mi],['F',4,t.at]].flatMap(([pos,n,b])=>Array.from({length:n},()=>mkP(pos,b-3,0,id,t.c,u,teamName(t,j++))))
 };
 const sval=id=>C.sq[id].reduce((s,p)=>s+p.val,0),wages=id=>C.sq[id].reduce((s,p)=>s+p.sal,0),pts=t=>t.w*3+t.d;
 function lineup(id) {
@@ -99,6 +108,7 @@ function carNew(uid,slot=CSLOT,name=CNAME) {
   C.tier=tier;
   C.topIds=T.filter(t=>t.lg===lg0).map(t=>t.id);
   C.oth=tier===2?C.topIds.slice():(TOP2[lg0]?T.filter(t=>t.lg===TOP2[lg0]).map(t=>t.id):null);
+  nameInit();
   ids.forEach(i=>C.sq[i]=genSq(i));
   newTab();
   ids.forEach(i=>C.B[i]=Math.round(sval(i)*.18));
@@ -112,11 +122,11 @@ function carNew(uid,slot=CSLOT,name=CNAME) {
   csave();
   carHub()
 }
-function regen(pos,id,u,ref) {
-  const t=id==null?{ov:76,c:0}:T[id];
+function regen(pos,id,ref) {
+  const t=id==null?{ov:76,c:pick(NAME_COUNTRIES)}:T[id];
   let pot=ref?cl(Math.max(ref.pot,ref.ovr)+ri(-6,4),62,97):cl(Math.round(t.ov+rnd(-12,6)),60,97);
   if(!ref&&Math.random()<.05)pot=ri(85,94);
-  const age=ri(16,19),o=cl(pot-ri(14,26),42,80),p=mkP(pos,o,age,id,t.c,u);
+  const age=ri(16,19),o=cl(pot-ri(14,26),42,80),p=mkP(pos,o,age,id,t.c,NAME_USED);
   p.ovr=o;
   p.pot=pot;
   p.val=valOf(o,age);
@@ -125,10 +135,10 @@ function regen(pos,id,u,ref) {
   return p
 }
 function genFree(fresh) {
-  const u=new Set(C.free.map(p=>p.nm)),keep=fresh?[]:C.free.filter(p=>p.ovr>=62).slice(0,8);
+  const keep=fresh?[]:C.free.filter(p=>p.ovr>=62).slice(0,8);
   C.free=keep;
-  for(let i=0;i<20;i++)C.free.push(mkP(pick(['G','D','D','M','M','F']),rnd(58,80),ri(19,34),null,0,u));
-  for(let i=0;i<4;i++)C.free.push(regen(pick(['G','D','M','M','F','F']),null,u))
+  for(let i=0;i<20;i++)C.free.push(mkP(pick(['G','D','D','M','M','F']),rnd(58,80),ri(19,34),null,0,NAME_USED));
+  for(let i=0;i<4;i++)C.free.push(regen(pick(['G','D','M','M','F','F']),null))
 }
 function findP(id) {
   for(const p of C.free)if(p.id===id)return p;
@@ -398,13 +408,13 @@ function carEnd() {
     const keep=q.filter(p=>!(p.age>=36||(p.age>=34&&Math.random()<.4))),gone=q.filter(p=>!keep.includes(p));
     C.sq[id]=keep;
     keep.forEach(p=>{if(p.con<=0)p.con=ri(2,4)});
-    const u=new Set(keep.map(p=>p.nm)),add=r=> {
+    const add=r=> {
       C.sq[id].push(r);
       if(+id===C.uid)canN.push(r.nm+' ('+r.pos+' '+r.ovr+'/'+r.pot+')')
     };
-    gone.forEach(g=>{if(C.sq[id].length<MAXSQ)add(regen(g.pos,+id,u,g))});
-    if(Math.random()<.6&&C.sq[id].length<MAXSQ-1)add(regen(pick(['D','M','M','F']),+id,u));
-    for(const[ps,n]of[['G',3],['D',5],['M',5],['F',4]])while(C.sq[id].filter(p=>p.pos===ps).length<n)add(regen(ps,+id,u))
+    gone.forEach(g=>{if(C.sq[id].length<MAXSQ)add(regen(g.pos,+id,g))});
+    if(Math.random()<.6&&C.sq[id].length<MAXSQ-1)add(regen(pick(['D','M','M','F']),+id));
+    for(const[ps,n]of[['G',3],['D',5],['M',5],['F',4]])while(C.sq[id].filter(p=>p.pos===ps).length<n)add(regen(ps,+id))
   }
   C.sum.can=canN;
   C.free.forEach(evol);
@@ -1337,7 +1347,7 @@ $('#cexp').onclick=()=>{const d={v:1,slots:[0,1,2].map(i=>cload(i)),hf:hfLoad()}
 $('#cimp').onclick=()=>$('#cfile').click();
 $('#cfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.slots))d.slots.slice(0,3).forEach((s,i)=>{if(s&&s.v===CV)localStorage[ckey(i)]=JSON.stringify(s)});if(Array.isArray(d.hf))localStorage.feHF=JSON.stringify(d.hf);carOpen()}catch(err){}};r.readAsText(f);e.target.value=''};
 $('#cslots').onclick=e=>{const b=e.target.closest('[data-cs]');if(!b)return;const a=b.dataset.cs,i=+b.dataset.i;
-if(a==='cont'){const j=cload(i);if(!j)return;CSLOT=i;C=j;rest();C.lg0=C.lg0||C.lg;C.tier=C.tier||1;C.topIds=C.topIds||(C.tier===1?Object.keys(C.sq).map(Number):T.filter(t=>t.lg===C.lg0).map(t=>t.id));if(!C.oth&&TOP2[C.lg0])C.oth=C.tier===2?C.topIds.slice():T.filter(t=>t.lg===TOP2[C.lg0]).map(t=>t.id);if(!C.cup)cupNew();if(!C.int)intNew();carHub()}
+if(a==='cont'){const j=cload(i);if(!j)return;CSLOT=i;C=j;nameInit();rest();C.lg0=C.lg0||C.lg;C.tier=C.tier||1;C.topIds=C.topIds||(C.tier===1?Object.keys(C.sq).map(Number):T.filter(t=>t.lg===C.lg0).map(t=>t.id));if(!C.oth&&TOP2[C.lg0])C.oth=C.tier===2?C.topIds.slice():T.filter(t=>t.lg===TOP2[C.lg0]).map(t=>t.id);if(!C.cup)cupNew();if(!C.int)intNew();carHub()}
 else if(a==='new'){CSLOT=i;CNAME='';CREN=-1;CDEL=-1;cmode=1;tmode=1;tcup=null;sel=[null,null];cur=0;lg='Todas';show('clubs');initClubs()}
 else if(a==='ren'){CREN=i;CDEL=-1;carOpen()}
 else if(a==='rencan'){CREN=-1;carOpen()}
