@@ -20,7 +20,7 @@
 
 | Característica | Detalle |
 | :--- | :--- |
-| 🏟️ **400 Clubes** | Equipos de múltiples ligas del mundo con colores, equipaciones y valoraciones propias. |
+| 🏟️ **400 Clubes** | Equipos de múltiples ligas del mundo con colores, equipaciones y valoraciones propias; **104 con escudo real**. |
 | 🎮 **4 Modos de Juego** | Partido rápido, Entrenamiento, Torneo eliminatorio y Modo Carrera completo. |
 | 🧠 **IA y Tácticas** | 4 niveles de dificultad (*Fácil, Normal, Difícil, Experto*), 6 formaciones y 3 tácticas ajustables en vivo. |
 | 🔊 **Audio Inmersivo** | Música y efectos sintetizados con **WebAudio** + cánticos de hinchada en el estadio. |
@@ -73,7 +73,7 @@ FootballElite/
 ├── data/
 │   └── clubs.js        # Base de datos de los 400 clubes y utilidades
 ├── assets/
-│   └── crests/         # Escudos reales de los 68 clubes centroamericanos (.webp)
+│   └── crests/         # Escudos reales de 104 clubes (.webp): 68 de Centroamérica y 36 de ligas de 2 y 4 equipos
 ├── engine/
 │   └── match.js        # Motor de partido 2D en HTML5 Canvas, física e IA
 ├── modes/

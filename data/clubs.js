@@ -40,22 +40,22 @@ Atlético Mineiro|CAM|Brasil|Brasileirão|79,77,76|#111,#fff,1|#fff,#111,0
 Grêmio|GRE|Brasil|Brasileirão|77,76,76|#0a8fd8,#111,1|#111,#0a8fd8,0
 Botafogo|BOT|Brasil|Brasileirão|78,77,76|#111,#fff,1|#fff,#111,0
 Internacional|INR|Brasil|Brasileirão|77,77,76|#e0202a,#fff,0|#fff,#e0202a,0
-Peñarol|PEN|Uruguay|Liga Uru.|76,75,75|#f7d417,#111,1|#111,#f7d417,0
-Nacional|NAC|Uruguay|Liga Uru.|75,74,75|#fff,#1b3f9b,0|#1b3f9b,#fff,0
-Colo-Colo|COL|Chile|Liga Chi.|74,73,74|#fff,#111,0|#111,#fff,0
-Universidad de Chile|UCH|Chile|Liga Chi.|73,72,72|#1b3f9b,#e0202a,0|#fff,#1b3f9b,0
-Atlético Nacional|ANA|Colombia|Liga Col.|75,74,74|#fff,#0a7a3a,1|#0a7a3a,#fff,0
-Millonarios|MLL|Colombia|Liga Col.|73,73,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0
-LDU Quito|LDU|Ecuador|Liga Ecu.|72,72,72|#fff,#1b3f9b,0|#1b3f9b,#fff,0
-Barcelona SC|BSC|Ecuador|Liga Ecu.|71,70,71|#f7d417,#111,0|#111,#f7d417,0
-Olimpia|OLI|Paraguay|Liga Par.|72,71,72|#fff,#111,1|#111,#fff,0
-Cerro Porteño|CER|Paraguay|Liga Par.|71,70,71|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0
-Alianza Lima|ALI|Perú|Liga Per.|70,69,69|#1b3f9b,#fff,1|#fff,#1b3f9b,0
-Universitario|UNI|Perú|Liga Per.|70,69,70|#fff,#e8c34f,0|#e8c34f,#111,0
+Peñarol|PEN|Uruguay|Liga Uru.|76,75,75|#f7d417,#111,1|#111,#f7d417,0||assets/crests/PEN.webp
+Nacional|NAC|Uruguay|Liga Uru.|75,74,75|#fff,#1b3f9b,0|#1b3f9b,#fff,0||assets/crests/NAC.webp
+Colo-Colo|COL|Chile|Liga Chi.|74,73,74|#fff,#111,0|#111,#fff,0||assets/crests/COL.webp
+Universidad de Chile|UCH|Chile|Liga Chi.|73,72,72|#1b3f9b,#e0202a,0|#fff,#1b3f9b,0||assets/crests/UCH.webp
+Atlético Nacional|ANA|Colombia|Liga Col.|75,74,74|#fff,#0a7a3a,1|#0a7a3a,#fff,0||assets/crests/ANA.webp
+Millonarios|MLL|Colombia|Liga Col.|73,73,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0||assets/crests/MLL.webp
+LDU Quito|LDU|Ecuador|Liga Ecu.|72,72,72|#fff,#1b3f9b,0|#1b3f9b,#fff,0||assets/crests/LDU.webp
+Barcelona SC|BSC|Ecuador|Liga Ecu.|71,70,71|#f7d417,#111,0|#111,#f7d417,0||assets/crests/BSC.webp
+Olimpia|OLI|Paraguay|Liga Par.|72,71,72|#fff,#111,1|#111,#fff,0||assets/crests/OLI.webp
+Cerro Porteño|CER|Paraguay|Liga Par.|71,70,71|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0||assets/crests/CER.webp
+Alianza Lima|ALI|Perú|Liga Per.|70,69,69|#1b3f9b,#fff,1|#fff,#1b3f9b,0||assets/crests/ALI.webp
+Universitario|UNI|Perú|Liga Per.|70,69,70|#fff,#e8c34f,0|#e8c34f,#111,0||assets/crests/UNI.webp
 San Lorenzo|SLO|Argentina|Liga Arg.|74,73,73|#1b3f9b,#e0202a,1|#fff,#1b3f9b,0
 Estudiantes|EST|Argentina|Liga Arg.|75,74,74|#fff,#e0202a,1|#e0202a,#fff,0
 Vélez Sarsfield|VEL|Argentina|Liga Arg.|75,74,74|#fff,#1b3f9b,0|#1b3f9b,#fff,0
-Celtic|CEL|Escocia|Premiership|73,72,72|#0a7a3a,#fff,1|#fff,#0a7a3a,0
+Celtic|CEL|Escocia|Premiership|73,72,72|#0a7a3a,#fff,1|#fff,#0a7a3a,0||assets/crests/CEL.webp
 Galatasaray|GAL|Turquía|Süper Lig|75,74,73|#e0202a,#f7d417,1|#f7d417,#e0202a,0
 Olympique de Marsella|OLM|Francia|Ligue 1|75,74,73|#fff,#0a8fd8,0|#0a8fd8,#fff,0
 Mónaco|MON|Francia|Ligue 1|74,74,72|#e0202a,#fff,1|#fff,#e0202a,0
@@ -194,28 +194,28 @@ FC Utrecht|UTR|Países Bajos|Eredivisie|71,71,70|#e0202a,#fff,2|#fff,#e0202a,0
 SC Braga|BRA|Portugal|Primeira|75,74,73|#e0202a,#fff,0|#fff,#e0202a,0
 Vitória SC|VSC|Portugal|Primeira|72,72,71|#fff,#111,0|#111,#fff,0
 Famalicão|FAM|Portugal|Primeira|70,70,70|#1b3f9b,#fff,0|#fff,#1b3f9b,0
-Rangers|RAN|Escocia|Premiership|73,72,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0
-Hearts|HEA|Escocia|Premiership|69,69,68|#7a0a2b,#fff,0|#fff,#7a0a2b,0
-Aberdeen|ABE|Escocia|Premiership|69,68,68|#e0202a,#fff,0|#fff,#e0202a,0
+Rangers|RAN|Escocia|Premiership|73,72,72|#1b3f9b,#fff,0|#fff,#1b3f9b,0||assets/crests/RAN.webp
+Hearts|HEA|Escocia|Premiership|69,69,68|#7a0a2b,#fff,0|#fff,#7a0a2b,0||assets/crests/HEA.webp
+Aberdeen|ABE|Escocia|Premiership|69,68,68|#e0202a,#fff,0|#fff,#e0202a,0||assets/crests/ABE.webp
 Fenerbahçe|FEN|Turquía|Süper Lig|76,75,74|#f7d417,#1b3f9b,1|#fff,#1b3f9b,0
 Beşiktaş|BES|Turquía|Süper Lig|74,73,72|#111,#fff,1|#fff,#111,0
 Trabzonspor|TRA|Turquía|Süper Lig|72,72,71|#7a0a2b,#7fc9ee,1|#fff,#7a0a2b,0
-Defensor Sporting|DFS|Uruguay|Liga Uru.|71,70,70|#6a2a8a,#fff,0|#fff,#6a2a8a,0
-Danubio|DAN|Uruguay|Liga Uru.|70,69,69|#fff,#111,2|#111,#fff,0
-Universidad Católica|UCA|Chile|Liga Chi.|72,72,71|#fff,#1b3f9b,4|#1b3f9b,#fff,0
-Palestino|PLS|Chile|Liga Chi.|70,70,69|#fff,#0a7a3a,1|#0a7a3a,#e0202a,0
-América de Cali|AMC|Colombia|Liga Col.|72,71,71|#e0202a,#fff,0|#fff,#e0202a,0
-Junior|JUN|Colombia|Liga Col.|72,71,70|#e0202a,#fff,1|#1b3f9b,#fff,0
-Independiente del Valle|IDV|Ecuador|Liga Ecu.|74,73,72|#1b3f9b,#111,1|#ff4d8d,#111,0
-Emelec|EME|Ecuador|Liga Ecu.|70,70,70|#1b3f9b,#fff,2|#fff,#1b3f9b,0
-Libertad|LIB|Paraguay|Liga Par.|72,71,71|#111,#fff,1|#fff,#111,0
-Guaraní|GUA|Paraguay|Liga Par.|70,69,69|#f7d417,#111,1|#fff,#111,0
-Sporting Cristal|SCR|Perú|Liga Per.|71,70,70|#7fc9ee,#fff,0|#fff,#7fc9ee,0
-Melgar|MEL|Perú|Liga Per.|70,69,69|#e0202a,#111,3|#fff,#e0202a,0
-Bolívar|BLV|Bolivia|Liga Bol.|71,70,69|#7fc9ee,#fff,0|#1b3f9b,#7fc9ee,0
-The Strongest|THS|Bolivia|Liga Bol.|70,69,69|#f7d417,#111,1|#111,#f7d417,0
-Caracas|CAR|Venezuela|Liga Ven.|69,68,68|#e0202a,#111,0|#fff,#e0202a,0
-Deportivo Táchira|DTA|Venezuela|Liga Ven.|69,69,68|#f7d417,#111,1|#111,#f7d417,0
+Defensor Sporting|DFS|Uruguay|Liga Uru.|71,70,70|#6a2a8a,#fff,0|#fff,#6a2a8a,0||assets/crests/DFS.webp
+Danubio|DAN|Uruguay|Liga Uru.|70,69,69|#fff,#111,2|#111,#fff,0||assets/crests/DAN.webp
+Universidad Católica|UCA|Chile|Liga Chi.|72,72,71|#fff,#1b3f9b,4|#1b3f9b,#fff,0||assets/crests/UCA.webp
+Palestino|PLS|Chile|Liga Chi.|70,70,69|#fff,#0a7a3a,1|#0a7a3a,#e0202a,0||assets/crests/PLS.webp
+América de Cali|AMC|Colombia|Liga Col.|72,71,71|#e0202a,#fff,0|#fff,#e0202a,0||assets/crests/AMC.webp
+Junior|JUN|Colombia|Liga Col.|72,71,70|#e0202a,#fff,1|#1b3f9b,#fff,0||assets/crests/JUN.webp
+Independiente del Valle|IDV|Ecuador|Liga Ecu.|74,73,72|#1b3f9b,#111,1|#ff4d8d,#111,0||assets/crests/IDV.webp
+Emelec|EME|Ecuador|Liga Ecu.|70,70,70|#1b3f9b,#fff,2|#fff,#1b3f9b,0||assets/crests/EME.webp
+Libertad|LIB|Paraguay|Liga Par.|72,71,71|#111,#fff,1|#fff,#111,0||assets/crests/LIB.webp
+Guaraní|GUA|Paraguay|Liga Par.|70,69,69|#f7d417,#111,1|#fff,#111,0||assets/crests/GUA.webp
+Sporting Cristal|SCR|Perú|Liga Per.|71,70,70|#7fc9ee,#fff,0|#fff,#7fc9ee,0||assets/crests/SCR.webp
+Melgar|MEL|Perú|Liga Per.|70,69,69|#e0202a,#111,3|#fff,#e0202a,0||assets/crests/MEL.webp
+Bolívar|BLV|Bolivia|Liga Bol.|71,70,69|#7fc9ee,#fff,0|#1b3f9b,#7fc9ee,0||assets/crests/BLV.webp
+The Strongest|THS|Bolivia|Liga Bol.|70,69,69|#f7d417,#111,1|#111,#f7d417,0||assets/crests/THS.webp
+Caracas|CAR|Venezuela|Liga Ven.|69,68,68|#e0202a,#111,0|#fff,#e0202a,0||assets/crests/CAR.webp
+Deportivo Táchira|DTA|Venezuela|Liga Ven.|69,69,68|#f7d417,#111,1|#111,#f7d417,0||assets/crests/DTA.webp
 Fulham|FUL|Inglaterra|Premier|76,76,75|#fff,#111,0|#111,#fff,0
 Brentford|BRE2|Inglaterra|Premier|75,75,74|#e0202a,#fff,1|#111,#e0202a,0
 Bournemouth|BOU|Inglaterra|Premier|75,75,74|#e0202a,#111,1|#fff,#e0202a,0
@@ -328,10 +328,10 @@ Almirante Brown|ALM2|Argentina|Primera Nac.|67,66,66|#f7d417,#111,1|#111,#f7d417
 Deportivo Morón|MOR|Argentina|Primera Nac.|67,67,66|#fff,#e0202a,4|#e0202a,#fff,0
 Estudiantes RC|ERC|Argentina|Primera Nac.|67,67,66|#7fc9ee,#fff,0|#fff,#7fc9ee,0
 Gimnasia Jujuy|GIJ|Argentina|Primera Nac.|67,67,66|#7fc9ee,#fff,1|#fff,#7fc9ee,0
-Club Brujas|BRU|Bélgica|Jupiler Pro|76,75,74|#1b3f9b,#111,1|#fff,#1b3f9b,0
-RSC Anderlecht|AND|Bélgica|Jupiler Pro|74,73,72|#6a2a8a,#fff,0|#fff,#6a2a8a,0
-Union Saint-Gilloise|USG|Bélgica|Jupiler Pro|74,73,73|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0
-KRC Genk|GNK|Bélgica|Jupiler Pro|73,72,71|#1b3f9b,#fff,0|#fff,#1b3f9b,0
+Club Brujas|BRU|Bélgica|Jupiler Pro|76,75,74|#1b3f9b,#111,1|#fff,#1b3f9b,0||assets/crests/BRU.webp
+RSC Anderlecht|AND|Bélgica|Jupiler Pro|74,73,72|#6a2a8a,#fff,0|#fff,#6a2a8a,0||assets/crests/AND.webp
+Union Saint-Gilloise|USG|Bélgica|Jupiler Pro|74,73,73|#f7d417,#1b3f9b,0|#1b3f9b,#f7d417,0||assets/crests/USG.webp
+KRC Genk|GNK|Bélgica|Jupiler Pro|73,72,71|#1b3f9b,#fff,0|#fff,#1b3f9b,0||assets/crests/GNK.webp
 Antigua GFC|ATG|Guatemala|Liga Nacional GUA|69,68,66|#16a34a,#fff,1|#6a2a8a,#fff,0|#16a34a,#fff,3|assets/crests/ATG.webp
 Aurora FC|AUR|Guatemala|Liga Nacional GUA|62,58,56|#f7d417,#111,1|#fff,#111,0|#f7d417,#111,3|assets/crests/AUR.webp
 Cobán Imperial|COB|Guatemala|Liga Nacional GUA|60,59,58|#2563eb,#fff,0|#fff,#2563eb,0|#2563eb,#fff,3|assets/crests/COB.webp
