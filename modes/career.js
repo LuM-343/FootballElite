@@ -76,12 +76,186 @@ const win=()=> {
   const M=mds(),w1=M>30?4:3,w2=M>30?19:10,w3=M>30?24:14;
   return C.md<w1?'Verano':(C.md>=w2&&C.md<w3?'Invierno':null)
 };
+/* ---- objetivos de temporada: se adaptan a la plantilla y a la campaña anterior ---- */
+function clubExpect() {
+  const ids=Object.keys(C.sq).map(Number),n=ids.length,order=ids.slice().sort((a,b)=>sval(b)-sval(a)),rank=order.indexOf(C.uid)+1;
+  const recent=(C.hist||[]).filter(h=>h.tier==null||h.tier===C.tier).slice(-3).map(h=>h.pos);
+  let exp=rank;
+  if(recent.length) {
+    const w=Math.min(.45,.15*recent.length);
+    exp=rank*(1-w)+recent.reduce((a,b)=>a+b,0)/recent.length*w
+  }
+  exp=Math.round(exp)+(C.expBias||0);
+  return{n,rank,exp:cl(exp,1,n),recent}
+}
+function cupReach() {
+  const c=C.cup;
+  if(!c||!c.r)return-1;
+  if(c.champ===C.uid)return c.r.length-1;
+  let last=-1;
+  c.r.forEach((R,i)=>{if(R.some(t=>(t.a===C.uid||t.b===C.uid)&&t.w!=null))last=i});
+  return last
+}
+function intReach(c) {
+  if(!c)return-1;
+  const totalKO=c.id==='cc'?3:4;
+  if(c.champ===C.uid)return totalKO+1;
+  if(c.pre) {
+    const t=c.pre.find(t=>t.a===C.uid||t.b===C.uid);
+    if(t&&t.w!==C.uid)return-1
+  }
+  if(!(c.g||[]).some(g=>g.includes(C.uid)))return-1;
+  let last=-1;
+  (c.ko||[]).forEach((rd,i)=>{if(rd.ties.some(t=>t.a===C.uid||t.b===C.uid))last=i});
+  return last<0?0:1+last
+}
+function leagueObj(info) {
+  const{n,exp}=info,{c1,q1,c2,q2}=intQuotas(C.lg0||C.lg),rel=!!TOP2[C.lg0];
+  if(C.tier===2) {
+    if(exp<=1)return{kind:'league',max:1,txt:'Ganar el ascenso directo (1.º)',bonus:22};
+    if(exp<=3)return{kind:'league',max:3,txt:'Ascender de forma directa (top 3)',bonus:18};
+    if(exp<=5)return{kind:'league',max:5,txt:'Jugar el playoff de ascenso (top 5)',bonus:12};
+    const half=Math.ceil(n*.55);
+    if(exp<=half)return{kind:'league',max:half,txt:'Terminar en la mitad superior (top '+half+')',bonus:8};
+    return{kind:'league',max:Math.max(2,n-3),txt:'Evitar el fondo de la tabla (top '+Math.max(2,n-3)+')',bonus:6}
+  }
+  if(exp<=2)return{kind:'league',max:1,txt:'Salir campeón de '+C.lg,bonus:30};
+  if(q1&&exp<=q1)return{kind:'league',max:q1,txt:'Clasificar a '+(c1?c1.n:'la copa continental')+' (top '+q1+')',bonus:20};
+  if(q1+q2&&exp<=q1+q2)return{kind:'league',max:q1+q2,txt:'Clasificar a '+(c2?c2.n:'la copa continental')+' (top '+(q1+q2)+')',bonus:14};
+  const half=Math.ceil(n*.5);
+  if(exp<=half)return{kind:'league',max:half,txt:'Terminar en la mitad de tabla o mejor (top '+half+')',bonus:10};
+  const safe=Math.max(1,n-2),calm=Math.min(safe,Math.max(half+1,n-5));
+  if(rel) {
+    if(exp<=calm)return{kind:'league',max:calm,txt:'Terminar en la zona tranquila (top '+calm+')',bonus:8};
+    return{kind:'league',max:safe,txt:'Evitar el descenso (top '+safe+')',bonus:10}
+  }
+  return{kind:'league',max:Math.max(2,n-2),txt:'Terminar entre los '+Math.max(2,n-2)+' primeros',bonus:8}
+}
+function cupObj(info) {
+  const c=C.cup,rds=c?c.r.length:5,{n,exp}=info;
+  if(!c)return{kind:'cup',win:true,txt:'Ganar la copa nacional',bonus:12};
+  const name=c.n,stage=t=>t<=0?(c.pre?'Superar la fase previa de '+name:'Llegar a la final de '+name):'Llegar a '+cupRn(c,t).toLowerCase()+' de '+name;
+  if(rds<=2)return{kind:'cup',win:true,txt:'Salir campeón de '+name,bonus:exp<=3?16:10};
+  if(C.tier===2) {
+    const t=cl(rds-(exp<=3?4:5),1,rds-1);
+    return{kind:'cup',target:t,txt:stage(t),bonus:exp<=3?8:5}
+  }
+  if(exp<=3)return{kind:'cup',win:true,txt:'Salir campeón de '+name,bonus:16};
+  if(exp<=Math.max(4,Math.ceil(n*.25))) {
+    const t=Math.max(1,rds-2);
+    return{kind:'cup',target:t,txt:stage(t),bonus:11}
+  }
+  if(exp<=Math.ceil(n*.6)) {
+    const t=Math.max(1,rds-3);
+    return{kind:'cup',target:t,txt:stage(t),bonus:7}
+  }
+  const t=Math.max(1,rds-4);
+  return{kind:'cup',target:t,txt:stage(t),bonus:5}
+}
+function intObj(info) {
+  const I=C.int,c=I&&I.u>=0?I.comps[I.u]:null;
+  if(!c)return null;
+  const{exp}=info,totalKO=c.id==='cc'?3:4;
+  if(exp<=2)return{kind:'int',win:true,txt:'Salir campeón de '+c.n,bonus:24};
+  if(exp<=4)return{kind:'int',target:totalKO-1,txt:'Llegar a semifinales de '+c.n,bonus:15};
+  if(exp<=8)return{kind:'int',target:totalKO-2,txt:'Llegar a cuartos de final de '+c.n,bonus:10};
+  return{kind:'int',target:1,txt:'Superar la fase de grupos de '+c.n,bonus:6}
+}
+function rivalObj() {
+  const order=Object.keys(C.sq).map(Number).sort((a,b)=>sval(b)-sval(a)),i=order.indexOf(C.uid),near=order.filter((id,k)=>id!==C.uid&&Math.abs(k-i)<=2),rival=near.length?pick(near):order.find(id=>id!==C.uid);
+  return rival==null?null:{kind:'rival',rival,txt:'Terminar por delante de '+T[rival].n,bonus:6}
+}
+function clubObj() {
+  const q=C.sq[C.uid]||[],young=q.filter(p=>p.age<=21).length;
+  if(young>=4)return{kind:'youth',n:5,txt:'Que un sub-21 dispute al menos 5 partidos',bonus:6};
+  return null
+}
 function objOf() {
-  const ids=Object.keys(C.sq).sort((a,b)=>sval(b)-sval(a)),r=ids.indexOf(String(C.uid))+1,n=ids.length;
-  if(C.tier===2)return r<=3?{max:1,txt:'Ganar el ascenso directo (1.º)',bonus:15}:r<=10?{max:5,txt:'Clasificar a playoffs de ascenso (top 5)',bonus:10}:{max:Math.ceil(n*.6),txt:'Terminar entre los '+Math.ceil(n*.6)+' primeros',bonus:6};
-  const{c1,q1}=intQuotas(C.lg0||C.lg),q=Math.max(1,Math.min(q1||5,n-1));
-  if(!C.oth)return r<=Math.ceil(n*.25)?{max:q,txt:'Clasificar a '+(c1?c1.n:'copa continental')+' (top '+q+')',bonus:25}:r<=Math.ceil(n*.65)?{max:Math.ceil(n*.5),txt:'Terminar entre los '+Math.ceil(n*.5)+' primeros',bonus:12}:{max:Math.max(1,n-3),txt:'Terminar entre los '+Math.max(1,n-3)+' primeros',bonus:6};
-  return r<=Math.ceil(n*.25)?{max:Math.min(5,Math.ceil(n*.25)),txt:'Clasificar a copa continental (top 5)',bonus:25}:r<=Math.ceil(n*.65)?{max:Math.ceil(n*.5),txt:'Terminar entre los '+Math.ceil(n*.5)+' primeros',bonus:12}:{max:n-2,txt:'Evitar el descenso (top '+(n-2)+')',bonus:6}
+  const info=clubExpect(),list=[leagueObj(info),cupObj(info)],io=intObj(info),ro=rivalObj();
+  if(io)list.push(io);
+  if(ro)list.push(ro);
+  if(list.length<4) {
+    const co=clubObj();
+    if(co)list.push(co)
+  }
+  list.forEach((o,i)=>o.id=o.kind+'_'+i);
+  C.objl=list;
+  C.objSeason=C.season;
+  C.obj={...list[0],exp:info.exp,rank:info.rank};
+  return C.obj
+}
+function evalObjectives() {
+  const st=stand(),pos=st.indexOf(C.uid)+1,list=(C.objl||[C.obj]).map(o=> {
+    let ok=false,detail='';
+    if(o.kind==='league') {
+      ok=pos<=o.max;detail=pos+'º'
+    }else if(o.kind==='cup') {
+      ok=o.win?!!(C.cup&&C.cup.champ===C.uid):cupReach()>=o.target;
+      detail=cupSt()
+    }else if(o.kind==='int') {
+      const c=C.int&&C.int.u>=0?C.int.comps[C.int.u]:null;
+      ok=o.win?!!(c&&c.champ===C.uid):!!c&&intReach(c)>=o.target;
+      detail=c?intSt(c):'—'
+    }else if(o.kind==='rival') {
+      const rp=st.indexOf(o.rival)+1;
+      ok=rp>0&&pos<rp;detail=rp?rp+'º':'—'
+    }else if(o.kind==='youth') {
+      const y=(C.sq[C.uid]||[]).filter(p=>p.age<=21);
+      ok=y.some(p=>p.pj>=o.n);detail=Math.max(0,...y.map(p=>p.pj))+' PJ'
+    }
+    return{...o,ok,detail}
+  });
+  return{list,bonus:list.reduce((s,o)=>s+(o.ok?o.bonus:0),0),primary:list[0]||{ok:false}}
+}
+function objLive(o) {
+  const st=stand(),pos=st.indexOf(C.uid)+1;
+  if(o.kind==='league') {
+    const ok=pos<=o.max;
+    return{ok,icon:ok?'check_circle':'radio_button_unchecked',color:ok?'var(--primary)':'var(--outline)',detail:pos+'º'}
+  }
+  if(o.kind==='cup') {
+    const ok=o.win?!!(C.cup&&C.cup.champ===C.uid):cupReach()>=o.target,out=!!(C.cup&&C.cup.done&&C.cup.champ!==C.uid);
+    return{ok,icon:ok?'check_circle':out?'cancel':'radio_button_unchecked',color:ok?'var(--primary)':out?'var(--error)':'var(--outline)',detail:cupSt()}
+  }
+  if(o.kind==='int') {
+    const c=C.int&&C.int.u>=0?C.int.comps[C.int.u]:null,ok=o.win?!!(c&&c.champ===C.uid):!!c&&intReach(c)>=o.target,out=!!(c&&c.champ!=null&&c.champ!==C.uid);
+    return{ok,icon:ok?'check_circle':out?'cancel':'radio_button_unchecked',color:ok?'var(--primary)':out?'var(--error)':'var(--outline)',detail:c?intSt(c):'—'}
+  }
+  if(o.kind==='rival') {
+    const rp=st.indexOf(o.rival)+1,ok=rp>0&&pos<rp;
+    return{ok,icon:ok?'check_circle':'radio_button_unchecked',color:ok?'var(--primary)':'var(--outline)',detail:rp?rp+'º':'—'}
+  }
+  if(o.kind==='youth') {
+    const y=(C.sq[C.uid]||[]).filter(p=>p.age<=21),ok=y.some(p=>p.pj>=o.n);
+    return{ok,icon:ok?'check_circle':'radio_button_unchecked',color:ok?'var(--primary)':'var(--outline)',detail:Math.max(0,...y.map(p=>p.pj))+' PJ'}
+  }
+  return{ok:false,icon:'radio_button_unchecked',color:'var(--outline)',detail:''}
+}
+function ensureObj() {
+  if(!C.obj||!C.objl||C.objSeason!==C.season)C.obj=objOf();
+  else if(C.objl.some(o=>o.kind==='fin'))C.objl=C.objl.filter(o=>o.kind!=='fin')
+}
+function goalTag(id,order) {
+  const n=order.length,rank=order.indexOf(id)+1,{q1,q2}=intQuotas(C.lg0||C.lg),half=Math.ceil(n*.5);
+  if(id===C.uid&&C.obj&&C.obj.kind==='league') {
+    const o=C.obj;
+    if(C.tier===2)return o.max<=3?'ASCENSO':o.max===5?'PLAYOFF':'TOP '+o.max;
+    return o.max===1?'TÍTULO':(o.txt.includes('descenso')?'PERMANENCIA':'TOP '+o.max)
+  }
+  if(C.tier===2) {
+    if(rank<=1)return'TÍTULO';
+    if(rank<=5)return'PLAYOFF';
+    const h=Math.ceil(n*.55);
+    return rank<=h?'TOP '+h:'TOP '+Math.max(2,n-3)
+  }
+  if(rank<=2)return'TÍTULO';
+  const t1=q1||Math.max(1,Math.ceil(n*.25));
+  if(rank<=t1)return'TOP '+t1;
+  if(q2&&rank<=t1+q2)return'TOP '+(t1+q2);
+  if(rank<=half)return'TOP '+half;
+  const calm=Math.min(Math.max(1,n-2),Math.max(half+1,n-5));
+  if(rank<=calm)return'TOP '+calm;
+  return TOP2[C.lg0]?'PERMANENCIA':'TOP '+Math.max(2,n-2)
 }
 function newTab() {
   C.tab={};
@@ -114,11 +288,11 @@ function carNew(uid,slot=CSLOT,name=CNAME) {
   ids.forEach(i=>C.B[i]=Math.round(sval(i)*.18));
   C.fx=rr(shuf(ids));
   genFree(true);
-  C.obj=objOf();
   aiMarket();
   makeOffers();
   cupNew();
   intNew();
+  C.obj=objOf();
   csave();
   carHub()
 }
@@ -180,7 +354,7 @@ function aiMarket() {
       }
     }
     if(Math.random()<.45) {
-      const o=pick(ids.filter(x=>x!==id)),pl=C.sq[o].filter(p=>p.val*1.15<=C.B[id]*.38&&C.sq[o].filter(z=>z.pos===p.pos).length>minAI(p.pos)+1&&p.ovr>q.filter(z=>z.pos===p.pos).reduce((m,z)=>Math.min(m,z.ovr),99)+2&&q.length<MAXSQ);
+      const others=ids.filter(x=>x!==id),o=others.length?pick(others):null,pl=o?C.sq[o].filter(p=>p.val*1.15<=C.B[id]*.38&&C.sq[o].filter(z=>z.pos===p.pos).length>minAI(p.pos)+1&&p.ovr>q.filter(z=>z.pos===p.pos).reduce((m,z)=>Math.min(m,z.ovr),99)+2&&q.length<MAXSQ):[];
       if(pl.length) {
         const p=pick(pl);
         move(p,id,+(p.val*1.15).toFixed(1))
@@ -390,14 +564,18 @@ function carEnd() {
     poSimAll();
     C.po.done=true
   }
+  ensureObj();
   cupFinish();
   intFinish();
-  const st=stand(),pos=st.indexOf(C.uid)+1,t=C.tab[C.uid],q=C.sq[C.uid],top=q.slice().sort((a,b)=>b.gl-a.gl)[0],best=q.slice().sort((a,b)=>(b.gl*2+b.pj/3+b.ovr/10)-(a.gl*2+a.pj/3+a.ovr/10))[0],ok=pos<=C.obj.max;
+  const st=stand(),pos=st.indexOf(C.uid)+1,t=C.tab[C.uid],q=C.sq[C.uid],top=q.slice().sort((a,b)=>b.gl-a.gl)[0],best=q.slice().sort((a,b)=>(b.gl*2+b.pj/3+b.ovr/10)-(a.gl*2+a.pj/3+a.ovr/10))[0];
   st.forEach((id,i)=>{C.B[id]=+(C.B[id]+sval(id)*.085+Math.max(2,30-i*1.5)-wages(id)).toFixed(1)});
-  if(ok)C.B[C.uid]=+(C.B[C.uid]+C.obj.bonus).toFixed(1);
+  const ev=evalObjectives(),ok=!!(ev.primary&&ev.primary.ok);
+  if(ev.bonus)C.B[C.uid]=+(C.B[C.uid]+ev.bonus).toFixed(1);
+  const prevExp=(C.obj&&C.obj.exp)||pos,diff=prevExp-pos;
+  C.expBias=cl((C.expBias||0)+(diff>=5?-1:diff<=-5?1:0),-3,3);
   const uc=C.int&&C.int.u>=0?C.int.comps[C.int.u]:null;
   C.sum= {
-    s:C.season,pos,pts:pts(t),w:t.w,d:t.d,l:t.l,gf:t.gf,ga:t.ga,champ:pos===1,top:top.nm+' ('+top.gl+')',best:best.nm+' ('+best.ovr+')',obj:C.obj.txt,ok,bud:C.B[C.uid],inn:C.inn.slice(),out:C.out.slice(),champion:T[st[0]].n,cup:cupSt(),cupW:!!(C.cup&&C.cup.done&&C.cup.champ===C.uid),intN:uc?uc.n:null,intSt:uc?intSt(uc):null,intW:!!(uc&&uc.champ===C.uid)
+    s:C.season,tier:C.tier,pos,pts:pts(t),w:t.w,d:t.d,l:t.l,gf:t.gf,ga:t.ga,champ:pos===1,top:top.nm+' ('+top.gl+')',best:best.nm+' ('+best.ovr+')',obj:C.obj.txt,ok,objs:ev.list.map(o=>({txt:o.txt,ok:o.ok,bonus:o.bonus,kind:o.kind})),objBonus:ev.bonus,bud:C.B[C.uid],inn:C.inn.slice(),out:C.out.slice(),champion:T[st[0]].n,cup:cupSt(),cupW:!!(C.cup&&C.cup.done&&C.cup.champ===C.uid),intN:uc?uc.n:null,intSt:uc?intSt(uc):null,intW:!!(uc&&uc.champ===C.uid)
   };
   C.hist.push(C.sum);
   tierPlan(st);
@@ -453,12 +631,12 @@ function carNext() {
   newTab();
   C.fx=rr(shuf(Object.keys(C.sq).map(Number)));
   genFree();
-  C.obj=objOf();
   C.sum=null;
   aiMarket();
   makeOffers();
   cupNew();
   intNew();
+  C.obj=objOf();
   const uc=C.int&&C.int.u>=0?C.int.comps[C.int.u]:null;
   C.ui.tab='inicio';
   C.ui.res= {
@@ -483,6 +661,7 @@ function cload(i=CSLOT) {
     for(const k in j.sq)j.sq[k].forEach(p=>{m=Math.max(m,+p.id.slice(1)||0)});
     j.free.forEach(p=>{m=Math.max(m,+p.id.slice(1)||0)});
     j.hist=(j.hist||[]).filter((h,idx,a)=>a.findIndex(x=>x.s===h.s)===idx);
+    if(j.cup&&typeof j.cup.pre!=='boolean')j.cup=null;
     j.slot=i;
     j.name=j.name||T[j.uid].n;
     PID=m;
@@ -496,10 +675,17 @@ const CUPN= {
   Premier:'Copa de Inglaterra',LaLiga:'Copa de España','Serie A':'Copa de Italia',Bundesliga:'Copa de Alemania','Ligue 1':'Copa de Francia','Brasileirão':'Copa de Brasil','Liga Arg.':'Copa Argentina','Liga Nacional GUA':'Copa de Guatemala','Liga Nacional HON':'Copa de Honduras','Liga Primera ESA':'Copa de El Salvador','Liga Primera NCA':'Copa de Nicaragua','Liga FPD CRC':'Copa de Costa Rica','LPF PAN':'Copa de Panamá'
 };
 const cupWds=()=> {
-  const M=mds();
-  return C.cup&&C.cup.r.length===6?(M>30?[4,9,15,21,26,33]:[2,5,8,12,15,19]):(M>30?[5,11,17,24,32]:[3,6,10,14,18])
+  const M=mds(),n=C.cup&&C.cup.r?C.cup.r.length:5;
+  const D=M>30?{1:[30],2:[14,30],3:[8,17,27],4:[6,13,21,30],5:[5,11,18,25,33],6:[4,9,15,21,27,33]}
+              :{1:[15],2:[8,16],3:[4,9,15],4:[3,7,11,16],5:[2,6,9,13,17],6:[2,5,8,11,14,17]};
+  return D[n]||D[5]
 };
-const cupRn=(c,i)=>(c.r.length===6?['Fase previa','Dieciseisavos','Octavos de final','Cuartos de final','Semifinales','Final']:c.r.length===5?['Fase previa','Octavos de final','Cuartos de final','Semifinales','Final']:['Fase previa','Cuartos de final','Semifinales','Final'])[i];
+const cupRn=(c,i)=> {
+  const n=c&&c.r?c.r.length:5;
+  if(c&&c.pre&&i===0)return'Fase previa';
+  const RN=['Final','Semifinales','Cuartos de final','Octavos de final','Dieciseisavos de final','Treintaidosavos de final'];
+  return RN[n-1-i]||'Ronda'
+};
 function luPos() {
   const[d,m,f]=(S.fm||'2-2-2').split('-').map(Number);
   return['G',...'D'.repeat(d),...'M'.repeat(m),...'F'.repeat(f)]
@@ -529,9 +715,18 @@ function cres(t,a,b) {
   t.w=a>b?t.a:b>a?t.b:(Math.random()<cl(.5+(k-l)/80,.25,.75)?t.a:t.b)
 }
 function cupNew() {
-  const pool=[...new Set([...Object.keys(C.sq).map(Number),...(C.oth||[])])],ids=pool.slice().sort((a,b)=>pw(b)-pw(a)),t1=ids.length>32?32:ids.length>16?16:8,byN=Math.max(0,2*t1-ids.length),rds=t1===32?6:t1===16?5:4,by=ids.slice(0,byN),pl=shuf(ids.slice(byN));
+  const pool=[...new Set([...Object.keys(C.sq).map(Number),...(C.oth||[])])],
+        ids=pool.slice().sort((a,b)=>pw(b)-pw(a)),
+        N=ids.length,
+        B=N<=2?2:N<=4?4:N<=8?8:N<=16?16:N<=32?32:64,
+        byN=Math.max(0,B-N),
+        pre=byN>0,
+        by=pre?ids.slice(0,byN):[],
+        pl=shuf(pre?ids.slice(byN):ids),
+        g0=[];
+  for(let i=0;i<pl.length;i+=2)g0.push({a:pl[i],b:pl[i+1],sa:null,sb:null,w:null,pk:0});
   C.cup= {
-    n:CUPN[C.lg0||C.lg]||'Copa nacional',ri:0,done:false,champ:null,by,r:Array.from({length:rds},(_,k)=>k===0?Array.from({length:pl.length>>1},(__,i)=>({a:pl[i*2],b:pl[i*2+1],sa:null,sb:null,w:null,pk:0})):[])
+    n:CUPN[C.lg0||C.lg]||'Copa nacional',ri:0,done:false,champ:null,pre,by,r:Array.from({length:Math.round(Math.log2(B))},(_,k)=>k===0?g0:[])
   }
 }
 function cupAdv() {
@@ -546,12 +741,15 @@ function cupAdv() {
     }
     return
   }
-  if(c.ri===1) {
-    const m=[];
-    for(let i=0;i<w.length;i++)m.push({a:c.by[i],b:w[i]});
-    for(let i=w.length;i<c.by.length;i+=2)m.push({a:c.by[i],b:c.by[i+1]});
-    c.r[1]=m.map(t=>({...t,sa:null,sb:null,w:null,pk:0}))
-  }else c.r[c.ri]=w.reduce((q,x,i)=>i%2?q:[...q,{a:x,b:w[i+1]}],[]).map(t=>({...t,sa:null,sb:null,w:null,pk:0}))
+  let nx;
+  if(c.ri===1&&c.pre) {
+    const nb=c.by.slice(),nw=w.slice();
+    nx=[];
+    while(nb.length&&nw.length)nx.push({a:nb.shift(),b:nw.shift()});
+    const rest=[...nb,...nw];
+    for(let i=0;i<rest.length;i+=2)nx.push({a:rest[i],b:rest[i+1]});
+  }else nx=w.reduce((q,x,i)=>i%2?q:[...q,{a:x,b:w[i+1]}],[]);
+  c.r[c.ri]=nx.map(t=>({...t,sa:null,sb:null,w:null,pk:0}))
 }
 function cupStep() {
   const c=C.cup;
@@ -590,6 +788,7 @@ function cupDue() {
 }
 function cupSt() {
   const c=C.cup;
+  if(!c)return'—';
   if(c.done)return c.champ===C.uid?'¡Campeón!':'Campeón: '+T[c.champ].n;
   const lost=c.r.some(R=>R.some(t=>t.w!=null&&(t.a===C.uid||t.b===C.uid)&&t.w!==C.uid));
   return lost?'Eliminado':cupRn(c,c.ri)+(c.ri===0&&c.by.includes(C.uid)?' (exento)':'')
@@ -788,6 +987,7 @@ function tierApply() {
   if(!p)return;
   C.pend=null;
   const top=p.top.includes(C.uid),set=top?p.top:p.d2;
+  if((top?1:2)!==C.tier)C.expBias=0;
   C.tier=top?1:2;
   C.topIds=p.top.slice();
   C.oth=(top?p.d2:p.top).slice();
@@ -1051,25 +1251,34 @@ const VIEW= {
       +`<div class=fe-page-head><div style="display:flex;align-items:center;gap:10px"><span style="font-family:var(--font-display);font-size:16px;font-weight:700;text-transform:uppercase">${c.n} · CUADRO</span><span class=fe-mono-count>${cupSt()}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${rnPills}</div></div>`
       +`<div class=fe-copa-grid>`
       +tbl(['Ronda','Partido','Resultado'],c.r.flatMap((R,i)=>R.map(t=>row([cupRn(c,i),T[t.a].n+' - '+T[t.b].n,t.w==null?'Por jugar':`<span class=tabular>${t.sa} - ${t.sb}${t.pk?' (pen. '+T[t.w].a+')':''}</span>`],t.a===C.uid||t.b===C.uid?'me':''))),'Cuadro de '+c.n)
-      +`<aside class=kc style="justify-content:space-between"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--outline-variant)"><span style="font-family:var(--font-display);font-size:14px;font-weight:700;text-transform:uppercase">TU RECORRIDO</span><span class=tabular style="font-size:11px;color:var(--primary)">${c.ri===0&&c.by.includes(C.uid)?'CABEZA DE SERIE':cupSt().toUpperCase()}</span></div><div style="background:rgba(46,84,64,0.35);border:1px solid var(--pitch-line);border-radius:2px;padding:12px"><span style="font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase">${cupRn(c,Math.min(c.ri,c.r.length-1))}</span><p style="margin:4px 0 0;font-weight:600">${cupSt()}</p><small style="color:var(--on-surface-variant);display:block;margin-top:4px">Los ${c.by.length} clubes más fuertes están exentos de la fase previa.</small></div><div><div class=kv><span>Próximo rival</span><b>${uMatch?T[uMatch.a===C.uid?uMatch.b:uMatch.a].n:'Por definir'}</b></div><div class=kv><span>Formato</span><b>Partido único</b></div><div class=kv><span>Desempate</span><b>Penales directos</b></div></div></div><div style="border-top:1px solid var(--outline-variant);padding-top:10px;display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--outline);font-weight:600">PREMIO CAMPEÓN</span><b class=tabular style="color:var(--secondary)">+10.0 M€</b></div></aside></div>`
+      +`<aside class=kc style="justify-content:space-between"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--outline-variant)"><span style="font-family:var(--font-display);font-size:14px;font-weight:700;text-transform:uppercase">TU RECORRIDO</span><span class=tabular style="font-size:11px;color:var(--primary)">${c.ri===0&&c.by.includes(C.uid)?'CABEZA DE SERIE':cupSt().toUpperCase()}</span></div><div style="background:rgba(46,84,64,0.35);border:1px solid var(--pitch-line);border-radius:2px;padding:12px"><span style="font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase">${cupRn(c,Math.min(c.ri,c.r.length-1))}</span><p style="margin:4px 0 0;font-weight:600">${cupSt()}</p><small style="color:var(--on-surface-variant);display:block;margin-top:4px">${c.pre?`Los ${c.by.length} clubes más fuertes están exentos de la fase previa.`:'Todos los clubes entran en la ronda inicial.'}</small></div><div><div class=kv><span>Próximo rival</span><b>${uMatch?T[uMatch.a===C.uid?uMatch.b:uMatch.a].n:'Por definir'}</b></div><div class=kv><span>Formato</span><b>Partido único</b></div><div class=kv><span>Desempate</span><b>Penales directos</b></div></div></div><div style="border-top:1px solid var(--outline-variant);padding-top:10px;display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--outline);font-weight:600">PREMIO CAMPEÓN</span><b class=tabular style="color:var(--secondary)">+10.0 M€</b></div></aside></div>`
   }, inicio() {
     if(C.done)return VIEW.final();
     const po=poMatch();
     if(!po&&C.md>=mds())return'<div class=kc><h4>Temporada terminada</h4><button type=button class="fe-btn fe-btn-pri" data-a=end><span><span>Ver resumen de temporada</span></span></button></div>';
-    const cup=po?{a:po[1].a,b:po[1].b,po:po[0]}:intDue()?intTie():cupDue()?C.cup.r[C.cup.ri].find(t=>t.w==null&&(t.a===C.uid||t.b===C.uid)):null,x=C.md<mds()?C.fx[C.md].find(m=>m.h===C.uid||m.a===C.uid):null,h=cup?cup.a:x.h,a=cup?cup.b:x.a,ru=h===C.uid?a:h,A=rate(C.uid),B=crate(ru),P=wp(C.uid,ru,h===C.uid),st=stand(),pos=st.indexOf(C.uid)+1,N=st.length||20,pc=Math.round(cl((N+1-pos)/(N+1-C.obj.max),0,1)*100),tt=C.tab[C.uid],cm=(k,n)=>`<span class="${A[k]>=B[k]?'g':''}">${A[k]}</span><b>${n}</b><span class="${B[k]>=A[k]?'g':''}">${B[k]}</span>`, fm=C.fx.slice(0,C.md).map(r=>r.find(m=>m.h===C.uid||m.a===C.uid)).filter(m=>m.sh!=null).slice(-5).map(m=> {
+    const cup=po?{a:po[1].a,b:po[1].b,po:po[0]}:intDue()?intTie():cupDue()?C.cup.r[C.cup.ri].find(t=>t.w==null&&(t.a===C.uid||t.b===C.uid)):null,x=C.md<mds()?C.fx[C.md].find(m=>m.h===C.uid||m.a===C.uid):null,h=cup?cup.a:x.h,a=cup?cup.b:x.a,ru=h===C.uid?a:h,A=rate(C.uid),B=crate(ru),P=wp(C.uid,ru,h===C.uid),st=stand(),pos=st.indexOf(C.uid)+1,N=st.length||20,objl=C.objl||[C.obj],objDone=objl.filter(o=>objLive(o).ok).length,tt=C.tab[C.uid],cm=(k,n)=>`<span class="${A[k]>=B[k]?'g':''}">${A[k]}</span><b>${n}</b><span class="${B[k]>=A[k]?'g':''}">${B[k]}</span>`, fm=C.fx.slice(0,C.md).map(r=>r.find(m=>m.h===C.uid||m.a===C.uid)).filter(m=>m.sh!=null).slice(-5).map(m=> {
       const g=m.h===C.uid?m.sh:m.sa,o=m.h===C.uid?m.sa:m.sh;return`<b class="${g>o?'w':g<o?'l':'d'}" title="${T[m.h].a} ${m.sh}-${m.sa} ${T[m.a].a}">${g>o?'V':g<o?'D':'E'}</b>`
     }).join('');
     const hLabel=cup?(cup.po?cup.po:cup.int?cup.int:C.cup.n+' · '+cupRn(C.cup,C.cup.ri)):'PRÓXIMO PARTIDO · JORNADA '+(C.md+1)+' DE '+mds();
     const resIcon=C.ui.res?(C.ui.res.k==='w'?'check_circle':C.ui.res.k==='d'?'remove':'cancel'):'';
     return(C.ui.res?`<div class="rbn ${C.ui.res.k}"><span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">${resIcon}</span><span>${C.ui.res.k==='w'?'Victoria':C.ui.res.k==='d'?'Empate':'Derrota'} · ${C.ui.res.txt}</span></div>`:'')
-      +`<div class=kg><div class="kc hero"><div class=kc-hero-head><span>${hLabel}</span><span>${C.lg} · ${h===C.uid?'ESTADIO LOCAL':'ESTADIO VISITANTE'}</span></div>`
+      +`<div class="kg cols-3" style="align-items:start"><div class="kc hero"><div class=kc-hero-head><span>${hLabel}</span><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button type=button class=chip data-a=tab data-t=objetivos style="padding:3px 9px;font-size:11px" title="Ver objetivos de temporada"><span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">flag</span>${objDone}/${objl.length} objetivos</button>${C.lg} · ${h===C.uid?'ESTADIO LOCAL':'ESTADIO VISITANTE'}</span></div>`
       +`<div class=vs><div class=vs-side>${crest(T[h])}<b>${T[h].n}</b><small>Local</small></div><div class=vs-mid><span>VS</span><div class=cmp>${cm('at','Ataque')}${cm('mi','Medio')}${cm('de','Defensa')}</div></div><div class=vs-side>${crest(T[a])}<b>${T[a].n}</b><small>Visitante</small></div></div>`
       +`<div style="display:flex;flex-direction:column;gap:6px"><div class=wp><i class=w style="flex:${P.w}">${P.w}%</i><i class=d style="flex:${P.d}">${P.d}%</i><i class=l style="flex:${P.l}">${P.l}%</i></div><small class=fe-mono-count>Probabilidad: victoria · empate · derrota</small></div>`
       +`<div class=hb><button type=button class="fe-btn fe-btn-pri" data-a=play><span><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span><span>JUGAR PARTIDO</span></span></button><button type=button class="fe-btn fe-btn-sec" data-a=sim><span><span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">fast_forward</span><span>SIMULAR PARTIDO</span></span></button></div></div>`
-      +`<div class=kc><div><h4>Objetivo de temporada</h4><b style="display:block;margin-top:8px;font-size:15px">${C.obj.txt}</b></div><div><div class=pbar><i style="width:${pc}%"></i></div><div class=kv><span>Posición actual</span><b style="color:var(--primary)">${pos}º</b></div><div class=kv><span>Bono si se cumple</span><b>${C.obj.bonus} M€</b></div></div></div>`
       +`<div class=kc><h4>Finanzas</h4><div><div class=kv><span>Presupuesto</span><b>${f1(C.B[C.uid])} M€</b></div><div class=kv><span>Masa salarial</span><b>${f1(wages(C.uid))} M€/año</b></div><div class=kv><span>Valor de plantilla</span><b>${f1(sval(C.uid))} M€</b></div></div></div>`
       +`<div class=kc><h4>Competiciones</h4><div><div class=kv><span>${C.lg}</span><b style="color:var(--primary)">${pos}º · ${pts(tt)} pts</b></div><div class=kv><span>${C.cup?C.cup.n:'Copa'}</span><b>${C.cup?cupSt():'—'}</b></div><div class=kv><span>${C.int&&C.int.u>=0?C.int.comps[C.int.u].n:'Internacional'}</span><b>${C.int&&C.int.u>=0?intSt(C.int.comps[C.int.u]):'No clasificado'}</b></div></div></div>`
       +`<div class=kc><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h4>Forma reciente</h4><div class=form>${fm||'<small style="color:var(--outline)">—</small>'}</div></div><div><div class=kv><span>Balance</span><b>${tt.w}V ${tt.d}E ${tt.l}D · ${tt.gf}-${tt.ga}</b></div><div class=kv><span>Sistema</span><b>${S.fm||'2-2-2'} · ${TACN[S.tac??1]}</b></div>${(()=>{const sq=C.sq[C.uid],su=sq.filter(p=>p.sus>0).length,ex=sq.filter(p=>p.con<=1).length;return(su||ex)?`<div class=kv><span>Avisos</span><b style="color:var(--secondary)">${su?su+' sanc. ':''}${ex?ex+' por renovar':''}</b></div>`:''})()}</div></div></div>`
+  }, objetivos() {
+    const N=stand().length||20,objl=C.objl||[C.obj],
+      live=objl.map(o=>({o,L:objLive(o)})),done=live.filter(x=>x.L.ok).length,
+      total=objl.reduce((s,o)=>s+o.bonus,0),secured=live.filter(x=>x.L.ok).reduce((s,x)=>s+x.o.bonus,0),
+      pc=Math.round(done/objl.length*100),
+      recent=(C.hist||[]).slice(-3).reverse(),exp=C.obj.exp??'—',rank=C.obj.rank??'—';
+    return`<div class=fe-page-head><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-family:var(--font-display);font-size:16px;font-weight:700;text-transform:uppercase">OBJETIVOS DE TEMPORADA</span><span class=fe-mono-count>TEMPORADA ${C.season}/10 · ${C.lg}</span></div><span class=bdg>${done}/${objl.length} cumplidos</span></div>`
+      +`<div class=kc><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h4>Exigencia de la directiva</h4><div style="margin-top:6px;font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)">La directiva espera un puesto <b style="color:var(--on-surface)">${exp}º</b> · plantilla <b style="color:var(--on-surface)">${rank}ª de ${N}</b></div></div><div style="text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)">Bono total<br><b style="font-size:16px;color:var(--secondary)">${total} M€</b></div></div><div class=pbar style="margin:2px 0"><i style="width:${pc}%"></i></div><div class=obj-grid>${live.map(({o,L})=>`<div class=obj-tile style="border-color:${L.ok?'rgba(90,240,179,.4)':'var(--outline-variant)'}"><span class="material-symbols-outlined" style="font-size:18px;color:${L.color}" aria-hidden="true">${L.icon}</span><div class=obj-main><div class=obj-txt>${o.txt}</div><div class=obj-detail>${o.kind==='rival'?'Rival: ':o.kind==='youth'?'Mejor sub-21: ':'Ahora: '}${L.detail||'—'}</div></div><b class=obj-bonus style="color:${L.ok?'var(--primary)':'var(--secondary)'}">${o.bonus} M€</b></div>`).join('')}</div><small class=fe-mono-count>Los objetivos cambian cada temporada según la plantilla y la campaña anterior; la directiva ajusta la exigencia con tu rendimiento.</small></div>`
+      +`<div class="kg cols-2"><div class=kc><h4>Últimas campañas</h4><div>${recent.length?recent.map(h=>`<div class=kv><span>Temporada ${h.s}${h.tier!=null&&h.tier!==C.tier?' · D'+h.tier:''}</span><b>${h.pos}º${h.champ?' · campeón':''}</b></div>`).join(''):'<div class=kv><span>Primera temporada</span><b>—</b></div>'}</div><small class=fe-mono-count>La exigencia sube si rindes por encima de lo esperado y se relaja si rindes por debajo.</small></div>`
+      +`<div class=kc><h4>Bonificaciones</h4><div><div class=kv><span>Por cumplir todos</span><b style="color:var(--secondary)">${total} M€</b></div><div class=kv><span>Ya asegurado</span><b style="color:${secured?'var(--primary)':'var(--on-surface)'}">${secured} M€</b></div><div class=kv><span>Objetivos pendientes</span><b>${objl.length-done}</b></div></div><small class=fe-mono-count>El bono se suma al presupuesto al cerrar la temporada; también aparece en el resumen de campaña.</small></div></div>`
   }, plantilla() {
     const ls=new Set(lineup(C.uid)),o={G:0,D:1,M:2,F:3},sq=C.sq[C.uid],avgO=Math.round(sq.reduce((s,p)=>s+p.ovr,0)/sq.length),avgA=f1(sq.reduce((s,p)=>s+p.age,0)/sq.length),su=sq.filter(p=>p.sus>0).length,ex=sq.filter(p=>p.con<=1).length;
     return`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div class=kp><span>Plantilla <b>${sq.length}/${MAXSQ}</b></span><span class=kp-pos>Media <b>${avgO}</b></span><span>Edad media <b>${avgA}</b></span><span>Sancionados <b>${su}</b></span><span class=kp-lvl>Por renovar <b>${ex}</b></span></div><div style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)"><span class="material-symbols-outlined" style="font-size:16px;color:var(--primary)" aria-hidden="true">star</span><span>Titular en once inicial</span></div></div>`
@@ -1077,14 +1286,14 @@ const VIEW= {
       +tbl(['Nombre','Pos','Edad','Nac.','Media','Pot.','Fís.','Forma','Valor','Sal.','Cont.','PJ','G','Gestión'],sq.slice().sort((a,b)=>o[a.pos]-o[b.pos]||b.ovr-a.ovr).map(p=>row([`<div style="display:flex;align-items:center;gap:6px">${ls.has(p)?'<span class="material-symbols-outlined" style="font-size:15px;color:var(--primary)" aria-hidden="true">star</span>':'<span style="width:15px;display:inline-block"></span>'}<b>${p.nm}</b>${p.sus>0?'<span class=fe-flat-btn style="padding:1px 5px;border-color:var(--error);color:var(--error);cursor:default">ROJA</span>':p.yc?`<span class=fe-flat-btn style="padding:1px 5px;border-color:var(--secondary);color:var(--secondary);cursor:default">${p.yc}A</span>`:''}</div>`,POS[p.pos],`<span class=tabular>${p.age}</span>`,p.nat,`<b class=tabular style="color:${ls.has(p)?'var(--primary)':'var(--on-surface)'}">${p.ovr}</b>`,`<span class=tabular>${p.pot}</span>`,`<span class=tabular>${p.fit}</span>`,(p.frm||0)>0?'<span style="color:var(--primary)">▲</span>':(p.frm||0)<0?'<span style="color:var(--error)">▼</span>':'—',`<span class=tabular>${f1(p.val)}</span>`,`<span class=tabular>${f1(p.sal)}</span>`,p.con<=1?`<span style="display:inline-flex;align-items:center;gap:4px;color:var(--secondary)" class=tabular>${p.con}<span class="material-symbols-outlined" style="font-size:15px" aria-label="Contrato por vencer">warning</span></span>`:`<span class=tabular>${p.con}</span>`,`<span class=tabular>${p.pj}</span>`,`<span class=tabular>${p.gl}</span>`,`<div style="display:inline-flex;gap:4px">${p.con<=1?`<button type=button class="fe-flat-btn gold" data-a=renp data-id=${p.id}>Renovar</button>`:''}<button type=button class="fe-flat-btn danger" data-a=sell data-id=${p.id}>Vender</button></div>`],ls.has(p)?'me':'')),'Plantilla del club')
       +'<small class=fe-mono-count>Estrella = titular · Amarillas acumuladas (5 = 1 partido) · ▲/▼ = racha de forma</small>'
   }, liga() {
-    const{c1,q1,c2,q2}=intQuotas(C.lg0||C.lg),has2=!!c2,rel=TOP2[C.lg0],st=stand(),t1=C.tier===1,scorers=Object.keys(C.sq).flatMap(id=>C.sq[id].map(p=>({p,id:+id}))).filter(x=>x.p.gl>0).sort((a,b)=>b.p.gl-a.p.gl||a.p.pj-b.p.pj).slice(0,8);
+    const{c1,q1,c2,q2}=intQuotas(C.lg0||C.lg),has2=!!c2,rel=TOP2[C.lg0],st=stand(),t1=C.tier===1,go=Object.keys(C.sq).map(Number).sort((a,b)=>sval(b)-sval(a)),scorers=Object.keys(C.sq).flatMap(id=>C.sq[id].map(p=>({p,id:+id}))).filter(x=>x.p.gl>0).sort((a,b)=>b.p.gl-a.p.gl||a.p.pj-b.p.pj).slice(0,8);
     const legend=t1
       ?`${c1?`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:14px;background:var(--zone-champions);border-radius:2px"></span>${c1.n} (1.º–${q1}.º)</span>`:''}${has2?`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:14px;background:var(--secondary-container);border-radius:2px"></span>${c2.n} (${q1+1}.º–${q1+q2}.º)</span>`:''}${rel?`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:14px;background:var(--error-container);border-radius:2px"></span>Descenso</span>`:''}`
       :`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:14px;background:var(--primary);border-radius:2px"></span>Ascenso directo (1.º)</span><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:14px;background:var(--secondary-container);border-radius:2px"></span>Playoff ascenso (2.º–5.º)</span>`;
     return`<div class=fe-page-head><div style="display:flex;align-items:center;gap:10px"><span style="font-family:var(--font-display);font-size:16px;font-weight:700;text-transform:uppercase">${C.lg} · CLASIFICACIÓN</span><span class=fe-mono-count>${st.length} CLUBES</span></div><div style="display:flex;flex-wrap:wrap;gap:14px;font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)">${legend}</div></div>`
-      +tbl(['#','Club','PJ','PG','PE','PP','GF','GC','DG','PTS'],st.map((id,i)=> {
+      +tbl(['#','Club','Objetivo','PJ','PG','PE','PP','GF','GC','DG','PTS'],st.map((id,i)=> {
       const t=C.tab[id],zc=t1?(i<q1?'zcl':has2&&i<q1+q2?'zel':rel&&i>=st.length-2?'zdn':''):(i===0?'zup':i<=4?'zel':''),bd=t1?(i<q1?`<span class="zb cl">${iab(c1)}</span>`:has2&&i<q1+q2?`<span class="zb el">${iab(c2)}</span>`:rel&&i>=st.length-2?'<span class="zb dn">DESC</span>':''):(i===0?'<span class="zb up">ASC</span>':i<=4?'<span class="zb el">PO</span>':'');
-      return row([`<span class=tabular>${i+1}</span>`,`<div style="display:flex;align-items:center;gap:8px">${crest(T[id]).replace('class=crest','class=crest style="width:16px;height:18px"')}<span>${T[id].n}</span>${id===C.uid?'<span class=tabular style="font-size:11px;color:var(--primary)">TU CLUB</span>':''}${bd}</div>`,`<span class=tabular>${t.w+t.d+t.l}</span>`,`<span class=tabular>${t.w}</span>`,`<span class=tabular>${t.d}</span>`,`<span class=tabular>${t.l}</span>`,`<span class=tabular>${t.gf}</span>`,`<span class=tabular>${t.ga}</span>`,`<span class=tabular>${t.gf-t.ga}</span>`,`<b class=tabular style="color:${id===C.uid?'var(--primary)':'var(--on-surface)'}">${pts(t)}</b>`],(id===C.uid?'me ':'')+zc)
+      return row([`<span class=tabular>${i+1}</span>`,`<div style="display:flex;align-items:center;gap:8px">${crest(T[id]).replace('class=crest','class=crest style="width:16px;height:18px"')}<span>${T[id].n}</span>${id===C.uid?'<span class=tabular style="font-size:11px;color:var(--primary)">TU CLUB</span>':''}${bd}</div>`,`<span style="font-family:var(--font-mono);font-size:11px;white-space:nowrap;color:${id===C.uid?'var(--primary)':'var(--on-surface-variant)'}">${goalTag(id,go)}</span>`,`<span class=tabular>${t.w+t.d+t.l}</span>`,`<span class=tabular>${t.w}</span>`,`<span class=tabular>${t.d}</span>`,`<span class=tabular>${t.l}</span>`,`<span class=tabular>${t.gf}</span>`,`<span class=tabular>${t.ga}</span>`,`<span class=tabular>${t.gf-t.ga}</span>`,`<b class=tabular style="color:${id===C.uid?'var(--primary)':'var(--on-surface)'}">${pts(t)}</b>`],(id===C.uid?'me ':'')+zc)
     }),'Clasificación de '+C.lg)
       +(scorers.length?`<div class=kc><h4>Máximos goleadores · ${C.lg}</h4>`+tbl(['#','Jugador','Club','PJ','Goles'],scorers.map((x,i)=>row([`<span class=tabular>${i+1}</span>`,x.p.nm,`<span class=tabular>${T[x.id].a}</span>`,`<span class=tabular>${x.p.pj}</span>`,`<b class=tabular>${x.p.gl}</b>`],x.id===C.uid?'me':'')),'Máximos goleadores')+'</div>':'')
   }, cal() {
@@ -1124,31 +1333,34 @@ const VIEW= {
     const t=C.hist.filter(h=>h.champ).length,ic=C.hist.filter(h=>h.intW).length;
     return`<div class=fe-table-wrap><div style="background:var(--surface-low);border-bottom:1px solid var(--outline-variant);padding:8px 16px;display:flex;align-items:center;gap:8px"><span class="material-symbols-outlined" style="font-size:18px;color:var(--secondary)" aria-hidden="true">emoji_events</span><span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px">Palmarés</span></div><div style="padding:6px 16px"><div class=kv><span>Títulos de liga</span><b style="color:var(--secondary)">${t}</b></div><div class=kv><span>Copas nacionales</span><b>${C.hist.filter(h=>h.cupW).length}</b></div><div class=kv><span>Copas internacionales</span><b>${ic}</b></div><div class=kv><span>Temporadas completadas</span><b>${C.hist.length}/10</b></div></div></div>`
       +`<div class=fe-page-head><span style="font-family:var(--font-display);font-size:16px;font-weight:700;text-transform:uppercase">HISTORIAL DE TEMPORADAS</span><span class=fe-mono-count>${C.hist.length} DE 10 COMPLETADAS</span></div>`
-      +`<div class=hs>`+C.hist.map(h=>`<article class="kc ${h.champ||h.cupW||h.intW?'gold':''}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:12px;font-weight:600;color:var(--outline);text-transform:uppercase;letter-spacing:.6px">TEMPORADA ${h.s}</span><div style="display:flex;gap:4px;flex-wrap:wrap">${h.champ?'<span class=bdg>LIGA</span>':''}${h.cupW?'<span class=bdg>COPA</span>':''}${h.intW?'<span class=bdg>INTER</span>':''}</div></div><div style="display:flex;align-items:center;gap:10px"><span class=big>${h.pos}º</span>${h.champ?'<span class="material-symbols-outlined" style="font-size:28px;color:var(--secondary)" aria-hidden="true">emoji_events</span>':''}</div><div><div class=kv><span>Puntos</span><b>${h.pts}</b></div><div class=kv><span>G-E-P</span><b>${h.w}-${h.d}-${h.l}</b></div><div class=kv><span>Goles</span><b>${h.gf}-${h.ga}</b></div><div class=kv><span>Campeón</span><b>${h.champion}</b></div><div class="kv ${h.cupW?'gl':''}"><span>Copa</span><b>${h.cupW?'¡Campeón!':h.cup||'—'}</b></div>${h.intN?`<div class="kv ${h.intW?'gl':''}"><span>${h.intN}</span><b>${h.intW?'¡Campeón!':h.intSt||'—'}</b></div>`:''}<div class=kv><span>Goleador</span><b>${h.top}</b></div><div class=kv><span>Objetivo</span><b style="color:${h.ok?'var(--primary)':'var(--error)'}">${h.ok?'Cumplido':'No cumplido'} · ${h.obj}</b></div></div></article>`).join('')+'</div>'
+      +`<div class=hs>`+C.hist.map(h=>`<article class="kc ${h.champ||h.cupW||h.intW?'gold':''}"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font-size:12px;font-weight:600;color:var(--outline);text-transform:uppercase;letter-spacing:.6px">TEMPORADA ${h.s}</span><div style="display:flex;gap:4px;flex-wrap:wrap">${h.champ?'<span class=bdg>LIGA</span>':''}${h.cupW?'<span class=bdg>COPA</span>':''}${h.intW?'<span class=bdg>INTER</span>':''}</div></div><div style="display:flex;align-items:center;gap:10px"><span class=big>${h.pos}º</span>${h.champ?'<span class="material-symbols-outlined" style="font-size:28px;color:var(--secondary)" aria-hidden="true">emoji_events</span>':''}</div><div><div class=kv><span>Puntos</span><b>${h.pts}</b></div><div class=kv><span>G-E-P</span><b>${h.w}-${h.d}-${h.l}</b></div><div class=kv><span>Goles</span><b>${h.gf}-${h.ga}</b></div><div class=kv><span>Campeón</span><b>${h.champion}</b></div><div class="kv ${h.cupW?'gl':''}"><span>Copa</span><b>${h.cupW?'¡Campeón!':h.cup||'—'}</b></div>${h.intN?`<div class="kv ${h.intW?'gl':''}"><span>${h.intN}</span><b>${h.intW?'¡Campeón!':h.intSt||'—'}</b></div>`:''}<div class=kv><span>Goleador</span><b>${h.top}</b></div><div class=kv><span>Objetivos</span><b title="${(h.objs||[]).map(o=>(o.ok?'✔ ':'✖ ')+o.txt).join(' · ')}" style="color:${h.objs?(h.objs.every(o=>o.ok)?'var(--primary)':h.objs.some(o=>o.ok)?'var(--secondary)':'var(--error)'):(h.ok?'var(--primary)':'var(--error)')}">${h.objs?h.objs.filter(o=>o.ok).length+'/'+h.objs.length:(h.ok?'1/1':'0/1')}</b></div></div></article>`).join('')+'</div>'
   }, resumen() {
     const s=C.sum;
     if(!s)return VIEW.inicio();
+    const objs=s.objs||[{txt:s.obj,ok:s.ok,bonus:s.objBonus||0}],obOk=objs.filter(o=>o.ok).length;
     const clist=a=>(a||[]).map(i=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px">${crest(T[i]).replace('class=crest','class=crest style="width:16px;height:18px"')}${T[i].n}</span>`).join('')||'—';
     return`<div class=fe-page-head><span style="font-family:var(--font-display);font-size:20px;font-weight:700;text-transform:uppercase">RESUMEN DE LA TEMPORADA ${s.s}</span></div>`
       +(s.mv?`<div class="rbn ${s.mv[0]==='⬇'?'l':s.mv[0]==='⬆'?'w':'d'}">${s.mv}</div>`:'')
       +(s.champ||s.cupW||s.intW?`<div class=trbn>${[s.champ?'¡Campeón de liga!':'',s.cupW?'¡Campeón de copa!':'',s.intW?'¡Campeón de '+s.intN+'!':''].filter(Boolean).join(' + ')}</div>`:'')
       +`<div class="kg cols-2"><div class=kc><h4>Clasificación próxima temporada</h4><b style="font-size:16px">${s.nextInt||'—'}</b><div class=kv><span>Posición final</span><b>${s.pos}º (${s.pts} pts)</b></div><div class=kv><span>Balance</span><b>${s.w}G ${s.d}E ${s.l}P · GF ${s.gf} / GC ${s.ga}</b></div></div><div class=kc><h4>Ascensos y descensos</h4><div class=kv><span>Descienden</span><b>${clist(s.rel)}</b></div><div class=kv><span>Ascienden</span><b>${clist(s.pro)}</b></div></div></div>`
-      +`<div class=kc><h4>Informe de campaña</h4><div class=kv><span>Campeón de liga</span><b>${s.champion}</b></div><div class=kv><span>Máximo goleador</span><b>${s.top}</b></div><div class=kv><span>Mejor rendimiento</span><b>${s.best}</b></div><div class=kv><span>Objetivo (${s.obj})</span><b style="color:${s.ok?'var(--primary)':'var(--error)'}">${s.ok?'Cumplido (bono cobrado)':'No cumplido'}</b></div><div class=kv><span>Presupuesto final</span><b>${f1(s.bud)} M€</b></div><div class=kv><span>Copa</span><b>${s.cup}</b></div>${s.intN?`<div class=kv><span>${s.intN}</span><b>${s.intW?'¡Campeón!':s.intSt}</b></div>`:''}<div class=kv><span>Cantera y regens</span><b>${(s.can||[]).join(', ')||'—'}</b></div><div class=kv><span>Llegadas</span><b>${s.inn.join(', ')||'—'}</b></div><div class=kv><span>Salidas</span><b>${s.out.join(', ')||'—'}</b></div></div>`
+      +`<div class=kc><h4>Informe de campaña</h4><div class=kv><span>Campeón de liga</span><b>${s.champion}</b></div><div class=kv><span>Máximo goleador</span><b>${s.top}</b></div><div class=kv><span>Mejor rendimiento</span><b>${s.best}</b></div><div class=kv><span>Objetivos cumplidos</span><b style="color:${obOk===objs.length?'var(--primary)':obOk?'var(--secondary)':'var(--error)'}">${obOk}/${objs.length} · ${f1(s.objBonus||0)} M€</b></div>${objs.map(o=>`<div class=kv><span style="color:${o.ok?'var(--primary)':'var(--error)'}">${o.ok?'✔':'✖'} ${o.txt}</span><b style="color:${o.ok?'var(--primary)':'var(--outline)'}">${o.ok?o.bonus+' M€':'—'}</b></div>`).join('')}<div class=kv><span>Presupuesto final</span><b>${f1(s.bud)} M€</b></div><div class=kv><span>Copa</span><b>${s.cup}</b></div>${s.intN?`<div class=kv><span>${s.intN}</span><b>${s.intW?'¡Campeón!':s.intSt}</b></div>`:''}<div class=kv><span>Cantera y regens</span><b>${(s.can||[]).join(', ')||'—'}</b></div><div class=kv><span>Llegadas</span><b>${s.inn.join(', ')||'—'}</b></div><div class=kv><span>Salidas</span><b>${s.out.join(', ')||'—'}</b></div></div>`
       +`<div class=fe-actions-center><button type=button class="fe-btn fe-btn-pri" data-a=next><span><span>${C.season>=10?'Ver resumen final de la carrera':'Comenzar temporada '+(C.season+1)}</span></span></button></div>`
   }, final() {
-    const t=C.hist.filter(h=>h.champ).length,cp=C.hist.filter(h=>h.cupW).length,ic=C.hist.filter(h=>h.intW).length,tot=t+cp+ic,rk=tot>=8?'Leyenda':tot>=4?'Élite':tot>=1?'Notable':'En formación',topP=C.sq[C.uid].map(p=>({nm:p.nm,g:p.gl+(p.hs||[]).reduce((s,x)=>s+x.gl,0)})).sort((a,b)=>b.g-a.g)[0];
+    const t=C.hist.filter(h=>h.champ).length,cp=C.hist.filter(h=>h.cupW).length,ic=C.hist.filter(h=>h.intW).length,tot=t+cp+ic,rk=tot>=8?'Leyenda':tot>=4?'Élite':tot>=1?'Notable':'En formación',topP=C.sq[C.uid].map(p=>({nm:p.nm,g:p.gl+(p.hs||[]).reduce((s,x)=>s+x.gl,0)})).sort((a,b)=>b.g-a.g)[0],allObjs=C.hist.flatMap(h=>h.objs||[{txt:h.obj,ok:h.ok}]),obOk=allObjs.filter(o=>o.ok).length;
     return`<div class=fe-page-head><span style="font-family:var(--font-display);font-size:20px;font-weight:700;text-transform:uppercase">RESUMEN FINAL DE LA CARRERA · ${T[C.uid].n}</span></div>`
-      +`<div class=kc style="border-color:var(--secondary)"><h4>Balance de mánager</h4><div class=kv><span>Rango alcanzado</span><b style="color:var(--secondary)">${rk}</b></div><div class=kv><span>Títulos totales</span><b>${tot} (${t} ligas · ${cp} copas · ${ic} inter.)</b></div><div class=kv><span>Mejor puesto</span><b>${Math.min(...C.hist.map(h=>h.pos))}º</b></div><div class=kv><span>Máximo goleador histórico</span><b>${topP?topP.nm+' ('+topP.g+')':'—'}</b></div></div>`
+      +`<div class=kc style="border-color:var(--secondary)"><h4>Balance de mánager</h4><div class=kv><span>Rango alcanzado</span><b style="color:var(--secondary)">${rk}</b></div><div class=kv><span>Títulos totales</span><b>${tot} (${t} ligas · ${cp} copas · ${ic} inter.)</b></div><div class=kv><span>Objetivos cumplidos</span><b>${obOk}/${allObjs.length} (${Math.round(obOk/Math.max(1,allObjs.length)*100)}%)</b></div><div class=kv><span>Mejor puesto</span><b>${Math.min(...C.hist.map(h=>h.pos))}º</b></div><div class=kv><span>Máximo goleador histórico</span><b>${topP?topP.nm+' ('+topP.g+')':'—'}</b></div></div>`
       +VIEW.hist()
   }
 };
 function carHub() {
   rest();
+  ensureObj();
   const t=T[C.uid],r=rate(C.uid),M=mds();
   show('car');
   $('#chd').innerHTML=`<div class=hd><div class=hd-left>${crest(t)}<div><div class=nm>${t.n}</div><div class=hd-sub>Ranura ${(C.slot??0)+1} · ${C.name||t.n} · ${C.lg} · Temporada ${C.season}/10</div></div></div><div class=kp><span>Jornada <b>${Math.min(C.md+1,M)}/${M}</b></span><span class=kp-pos>Posición <b>${stand().indexOf(C.uid)+1}º</b></span><span>Presupuesto <b>${f1(C.B[C.uid])} M€</b></span><span class=kp-lvl>Nivel <b>${Math.round((r.at+r.mi+r.de)/3)}</b></span>${win()?'<span class=kp-mkt>Mercado <b>'+win()+'</b></span>':''}${C.clinched?'<span class=bdg>Campeón de liga</span>':''}</div></div>`;
   const tabs=[
     ['inicio','Inicio','home'],
+    ['objetivos','Objetivos','flag'],
     ['plantilla','Plantilla','groups'],
     ['alin','Alineación','assignment'],
     ['liga','Liga','leaderboard'],

@@ -1747,7 +1747,7 @@ img.crest {
   color: var(--primary);
 }
 
-/* Career 9-tab navigation */
+/* Career tab navigation */
 #cnav {
   display: flex;
   flex-wrap: nowrap;
@@ -1839,6 +1839,47 @@ img.crest {
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: var(--outline);
+}
+
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.obj-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-sm);
+  background: var(--surface-low);
+}
+
+.obj-tile .obj-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.obj-tile .obj-txt {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.obj-tile .obj-detail {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--outline);
+}
+
+.obj-tile .obj-bonus {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .kc-hero-head {
@@ -3325,6 +3366,9 @@ canvas {
     grid-template-columns: 1fr;
   }
   .lu {
+    grid-template-columns: 1fr;
+  }
+  .obj-grid {
     grid-template-columns: 1fr;
   }
   .pitch {
