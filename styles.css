@@ -3334,6 +3334,112 @@ canvas {
   }
 }
 
+/* ===== AMBIENTE NAVIDEÑO TEMPORAL (24 DIC - 2 ENE) ===== */
+.fe-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.fe-santa-hat {
+  display: none;
+  position: absolute;
+  right: -8%;
+  bottom: calc(100% - 20px);
+  width: clamp(72px, 11.5vw, 104px);
+  aspect-ratio: 28 / 24;
+  pointer-events: none;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.35));
+  z-index: 2;
+}
+
+.fe-santa-hat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+
+body.fe-holiday .fe-santa-hat {
+  display: block;
+}
+
+.fe-holiday-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 23;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body:has(#game.on) .fe-holiday-layer {
+  display: none;
+}
+
+body.fe-holiday .fe-topbar {
+  padding-top: 48px;
+}
+
+body.fe-holiday #mb {
+  top: 44px;
+}
+
+.fe-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fe-snow i {
+  position: absolute;
+  top: -6vh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e8f2ff 55%, rgba(255, 255, 255, 0.72) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation: feSnowfall linear infinite;
+  will-change: transform;
+}
+
+.fe-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46px;
+}
+
+.fe-garland svg {
+  display: block;
+  width: 100%;
+  height: 46px;
+  overflow: visible;
+}
+
+.fe-garland .fe-bulb {
+  animation: feBulbTwinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes feSnowfall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--fe-snow-drift, 0px), 48vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes feBulbTwinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
 /* ===== RESPONSIVE BREAKPOINTS ===== */
 @media (max-width: 1024px) {
   .modes, .grid {
@@ -3405,5 +3511,12 @@ canvas {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .fe-snow {
+    display: none;
+  }
+  body.fe-holiday .fe-santa-hat,
+  .fe-garland .fe-bulb {
+    animation: none !important;
   }
 }
