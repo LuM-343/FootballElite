@@ -804,13 +804,15 @@ function asg(g,L) {
       const k=q.findIndex(p=>p.pos===pos);return k<0?q.shift():q.splice(k,1)[0]
     };tm.pl.forEach((p,j)=> {
       const c=take(p.role);if(c) {
-        p.nm=c.nm;p.pid=c.id;p.n=j+1
+        p.nm=c.nm;p.pid=c.id;p.n=j+1;p.ovr=c.ovr
       }
     })
   });
+  initProfiles(g);
+  $('#matchIntro small').textContent=g.career.int?'COPA INTERNACIONAL':g.career.cup?'COPA NACIONAL':g.career.po?'PLAYOFF':C.lg+' · Jornada '+(C.md+1);
   if(C&&C.sq[C.uid]) {
     const used=new Set(L[0].map(p=>p.id)),res=C.sq[C.uid].filter(p=>!used.has(p.id)).sort((a,b)=>b.ovr-a.ovr),gk=res.find(p=>p.pos==='G'),out=res.filter(p=>p.pos!=='G').slice(0,6);
-    g.tm[0].bench=[...(gk?[gk]:[]),...out].map((p,i)=>({pid:p.id,role:p.pos,n:12+i,nm:p.nm,st:1}))
+    g.tm[0].bench=[...(gk?[gk]:[]),...out].map((p,i)=>({pid:p.id,ovr:p.ovr,role:p.pos,n:12+i,nm:p.nm,st:1}))
   }
 }
 function carCup() {
@@ -1281,7 +1283,7 @@ const VIEW= {
       +`<div class=kc><h4>Bonificaciones</h4><div><div class=kv><span>Por cumplir todos</span><b style="color:var(--secondary)">${total} M€</b></div><div class=kv><span>Ya asegurado</span><b style="color:${secured?'var(--primary)':'var(--on-surface)'}">${secured} M€</b></div><div class=kv><span>Objetivos pendientes</span><b>${objl.length-done}</b></div></div><small class=fe-mono-count>El bono se suma al presupuesto al cerrar la temporada; también aparece en el resumen de campaña.</small></div></div>`
   }, plantilla() {
     const ls=new Set(lineup(C.uid)),o={G:0,D:1,M:2,F:3},sq=C.sq[C.uid],avgO=Math.round(sq.reduce((s,p)=>s+p.ovr,0)/sq.length),avgA=f1(sq.reduce((s,p)=>s+p.age,0)/sq.length),su=sq.filter(p=>p.sus>0).length,ex=sq.filter(p=>p.con<=1).length;
-    return`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div class=kp><span>Plantilla <b>${sq.length}/${MAXSQ}</b></span><span class=kp-pos>Media <b>${avgO}</b></span><span>Edad media <b>${avgA}</b></span><span>Sancionados <b>${su}</b></span><span class=kp-lvl>Por renovar <b>${ex}</b></span></div><div style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)"><span class="material-symbols-outlined" style="font-size:16px;color:var(--primary)" aria-hidden="true">star</span><span>Titular en once inicial</span></div></div>`
+    return`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div class=kp><span>Plantilla <b>${sq.length}/${MAXSQ}</b></span><span class=kp-pos>Media <b>${avgO}</b></span><span>Edad media <b>${avgA}</b></span><span>Sancionados <b>${su}</b></span><span class=kp-lvl>Por renovar <b>${ex}</b></span></div><div style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12px;color:var(--on-surface-variant)"><span class="material-symbols-outlined" style="font-size:16px;color:var(--primary)" aria-hidden="true">star</span><span>Titular</span></div></div>`
       +(C.ui.msg?`<div class="rbn d">${C.ui.msg}</div>`:'')
       +tbl(['Nombre','Pos','Edad','Nac.','Media','Pot.','Fís.','Forma','Valor','Sal.','Cont.','PJ','G','Gestión'],sq.slice().sort((a,b)=>o[a.pos]-o[b.pos]||b.ovr-a.ovr).map(p=>row([`<div style="display:flex;align-items:center;gap:6px">${ls.has(p)?'<span class="material-symbols-outlined" style="font-size:15px;color:var(--primary)" aria-hidden="true">star</span>':'<span style="width:15px;display:inline-block"></span>'}<b>${p.nm}</b>${p.sus>0?'<span class=fe-flat-btn style="padding:1px 5px;border-color:var(--error);color:var(--error);cursor:default">ROJA</span>':p.yc?`<span class=fe-flat-btn style="padding:1px 5px;border-color:var(--secondary);color:var(--secondary);cursor:default">${p.yc}A</span>`:''}</div>`,POS[p.pos],`<span class=tabular>${p.age}</span>`,p.nat,`<b class=tabular style="color:${ls.has(p)?'var(--primary)':'var(--on-surface)'}">${p.ovr}</b>`,`<span class=tabular>${p.pot}</span>`,`<span class=tabular>${p.fit}</span>`,(p.frm||0)>0?'<span style="color:var(--primary)">▲</span>':(p.frm||0)<0?'<span style="color:var(--error)">▼</span>':'—',`<span class=tabular>${f1(p.val)}</span>`,`<span class=tabular>${f1(p.sal)}</span>`,p.con<=1?`<span style="display:inline-flex;align-items:center;gap:4px;color:var(--secondary)" class=tabular>${p.con}<span class="material-symbols-outlined" style="font-size:15px" aria-label="Contrato por vencer">warning</span></span>`:`<span class=tabular>${p.con}</span>`,`<span class=tabular>${p.pj}</span>`,`<span class=tabular>${p.gl}</span>`,`<div style="display:inline-flex;gap:4px">${p.con<=1?`<button type=button class="fe-flat-btn gold" data-a=renp data-id=${p.id}>Renovar</button>`:''}<button type=button class="fe-flat-btn danger" data-a=sell data-id=${p.id}>Vender</button></div>`],ls.has(p)?'me':'')),'Plantilla del club')
       +'<small class=fe-mono-count>Estrella = titular · Amarillas acumuladas (5 = 1 partido) · ▲/▼ = racha de forma</small>'

@@ -3520,3 +3520,22 @@ body.fe-holiday #mb {
     animation: none !important;
   }
 }
+
+/* 2.2 · Match presentation */
+#matchIntro {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: min(92vw,680px); padding: 24px 14px; text-align: center;
+  color: white; background: #08121bf5; border-block: 2px solid #49edb0;
+  pointer-events: none; z-index: 5;
+}
+#matchIntro strong {display:block;font-size:clamp(19px,3vw,32px);margin:10px 0}
+#matchIntro small, #matchIntro span {font: bold 13px monospace;letter-spacing:1px;color:#68efba}
+#hint {background:#07151de0;color:#fff;padding:5px 8px;bottom:0}
+.matchSheet {width:100%;max-width:min(90vw,780px);margin:10px auto;background:#101c26;color:#f3f8fc;border:1px solid #354555;border-radius:9px;overflow:auto;max-height:46vh}
+.matchSheet summary {cursor:pointer;padding:12px;color:#68efba;font-weight:700}
+.matchSheet table {width:100%;font:13px system-ui;border-collapse:collapse;text-align:right;white-space:nowrap}
+.matchSheet caption {text-align:left;padding:12px;background:#233340;font-weight:bold}
+.matchSheet td {padding:6px 8px;border-bottom:1px solid #283644}
+.matchSheet td:first-child {text-align:left}
+.matchSheet tr:first-child {color:#9cb6c9}
+.matchSheet tr:not(:first-child):hover {background:#213442}
