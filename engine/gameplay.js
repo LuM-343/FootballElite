@@ -151,7 +151,7 @@ function bumpPlayers(a,b,d){
 }
 function discPose(p){
   const celebrating=G.mode==='goal'&&p.tm===G.scT;
-  const age=3.4-G.wait,star=p===G.sc;
+  const age=CELEBRATION_SECONDS-G.wait,star=p===G.sc;
   const jump=celebrating?Math.abs(Math.sin(age*(star?8:7)+p.i))*(star?14:7):0;
   const stride=Math.sin(p.ph||0)*Math.min(1,Math.hypot(p.vx,p.vy)/110);
   const u=1-(p.strike||0)/.28,kick=u<1?Math.sin(u*Math.PI*2)*6*(1-u):0;

@@ -137,6 +137,35 @@ for(let i=0;i<16;i++){
 }
 console.log({matches:16,shots,goals,saves});
 assert(shots>0&&saves>0);
+for(const fps of [30,60])for(const side of [-1,1]){
+  startMatch(0,1);
+  const dt=1/fps,team=side===1?0:1,line=side===1?W:0;
+  G.mode='play';
+  G.motionTime=1;
+  for(let i=0;i<fps;i++){
+    G.ball.x=line-side*(fps-i)*4;
+    captureReplay(G,G.rec);
+    G.motionTime+=dt
+  }
+  Object.assign(G.ball,{x:line+side*2,y:H/2,vx:side*550,vy:0,last:G.tm[team].pl[5]});
+  bounds();
+  const crossing=G.motionTime;
+  assert.equal(G.mode,'goal');
+  while(G.mode==='goal')step(dt);
+  assert.equal(G.mode,'rep');
+  assert(G.rep.some(f=>f.motionTime===crossing&&(f.bx-line)*side>0));
+  assert(G.rep.some(f=>f.netImpact?.side===side));
+  const tail=G.rep.at(-1).motionTime-crossing;
+  assert(tail>1.62&&tail<=1.701);
+  let lastFrame;
+  while(G.mode==='rep'){
+    lastFrame=G.rep[G.repi];
+    draw();step(dt)
+  }
+  assert.equal(lastFrame.motionTime-crossing,tail);
+  assert.equal(G.mode,'kick')
+}
+console.log('Replay: OK');
 startMatch(0,1);
 G.mode='play';
 const controlled=G.ctrl;

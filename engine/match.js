@@ -668,6 +668,20 @@ function freekick(ti,x,y) {
   g.wait=1.6;
   msg('Tiro libre · '+T.t.a)
 }
+const CELEBRATION_SECONDS=3.4;
+const REPLAY_INTERVAL=.04;
+function captureReplay(g,frames,force=false){
+  const last=frames[frames.length-1];
+  if(last&&!force&&g.motionTime-last.motionTime<REPLAY_INTERVAL-1e-6)return;
+  frames.push({
+    motionTime:g.motionTime,netImpact:g.netImpact,
+    bx:g.ball.x,by:g.ball.y,
+    p:g.all.map(q=>{
+      const [x,y,a,jump]=discPose(q);
+      return [x,y,a,q.tm,q.role,q.n,q.slT>0?1:0,q.role==='G'?keeperPoints(q):null,jump]
+    })
+  })
+}
 function goal(ti) {
   const g=G,T=g.tm[ti];
   if(g.train) {
@@ -689,12 +703,14 @@ function goal(ti) {
   g.sc=sc;
   g.scT=ti;
   g.celeb=Math.random()*4|0;
-  g.rep=(S.rep!==0&&g.rec&&g.rec.length>8)?g.rec.slice():null;
+  // Preserve the approach and explicitly record the crossing before the celebration.
+  g.rep=S.rep!==0?g.rec:null;
+  if(g.rep)captureReplay(g,g.rep,true);
   g.rec=[];
   const fn=S.fx===0?25:90;
   for(let i=0;i<fn;i++)g.fx.push({x:g.ball.x,y:g.ball.y,vx:(Math.random()-.5)*10,vy:-Math.random()*8,l:70+Math.random()*40,c:i%2?T.k.a:T.k.b});
   g.mode='goal';
-  g.wait=3.4;
+  g.wait=CELEBRATION_SECONDS;
   g.concede=1-ti;
   $('#bn h1').textContent='¡GOL!';
   $('#bn p').textContent=T.t.n+(sc?' · '+sc.nm:' · en propia puerta')+' · '+minute()+"'";
@@ -882,8 +898,9 @@ function step(dt) {
   }
   if(m==='rep') {
     g.rept=(g.rept||0)+dt*.85;
-    g.repi=Math.floor(g.rept/.04);
-    if(!g.rep||g.repi>=g.rep.length) {
+    const time=(g.rep?.[0]?.motionTime||0)+g.rept;
+    while(g.rep?.[g.repi+1]?.motionTime<=time)g.repi++;
+    if(!g.rep||time>=g.rep[g.rep.length-1].motionTime+REPLAY_INTERVAL) {
       g.rep=null;
       if(g.half===3) {
         g.mode='ft';
@@ -928,6 +945,7 @@ function step(dt) {
         p.fa=Math.atan2(g.sc.y-p.y,g.sc.x-p.x)
       }
     }
+    if(g.rep&&g.wait>=CELEBRATION_SECONDS/2)captureReplay(g,g.rep);
     if(g.wait<=0) {
       $('#bn').classList.remove('on');
       if(g.sc)delete g.sc._sl;
@@ -945,17 +963,6 @@ function step(dt) {
   g.t+=dt;
   g.tm[b.team].poss+=dt;
   checkChants(g,false);
-  if(!g.train) {
-    g.rt=(g.rt||0)+dt;
-    if(g.rt>=.04) {
-      g.rt=0;
-      (g.rec=g.rec||[]).push({bx:b.x,by:b.y,p:g.all.map(q=>{
-        const [x,y,a]=discPose(q);
-        return [x,y,a,q.tm,q.role,q.n,q.slT>0?1:0,q.role==='G'?keeperPoints(q):null]
-      })});
-      if(g.rec.length>65)g.rec.shift()
-    }
-  }
   for(const p of g.all) {
     p.cd-=dt;
     p.boost-=dt;
@@ -1115,6 +1122,10 @@ function step(dt) {
     }
   }
   if(g.throwKind==="goal"){protectGoalKick(g);return}
+  if(!g.train&&S.rep!==0){
+    captureReplay(g,g.rec);
+    while(g.rec.length&&g.motionTime-g.rec[0].motionTime>2.6)g.rec.shift()
+  }
   const prev={x:b.x,y:b.y};
   ballMove(dt);
   contacts(dt,prev);
@@ -1537,7 +1548,7 @@ function draw() {
   ctx.fillStyle=bgPat;
   ctx.fillRect((0-ox)/s-2,(0-oy)/s-2,w/s+4,h/s+4);
   ctx.drawImage(bg,-BM,-BM);
-  paintNets(G);
+  paintNets(G.mode==='rep'&&G.rep?G.rep[G.repi]:G);
   drawBench();
   const g=G,b=g.ball,tt=performance.now()/1000,ch=(g.cheerUntil||0)>tt?1:0,vx0=(0-ox)/s-16,vx1=(w-ox)/s+16,vy0=(0-oy)/s-16,vy1=(h-oy)/s+16;
   for(const f of g.fans) {
@@ -1592,10 +1603,10 @@ function draw() {
   if(g.mode==='rep'&&g.rep) {
     const rf=g.rep[Math.min(g.repi||0,g.rep.length-1)];
     if(rf&&rf.p) {
-      for(const[px,py,pfa,ptm,prole,pn,psl,gloves]of rf.p) {
+      for(const[px,py,pfa,ptm,prole,pn,psl,gloves,jump]of rf.p) {
         ctx.fillStyle='rgba(0,0,0,.3)';
         ctx.beginPath();
-        ctx.ellipse(px+3,py+4,14,9,0,0,7);
+        ctx.ellipse(px+3+jump*.25,py+4+jump,14-jump*.18,9-jump*.13,0,0,7);
         ctx.fill();
         if(gloves)drawGloves(gloves,g.tm[ptm].glove);
         if(psl) {
