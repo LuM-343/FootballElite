@@ -37,24 +37,29 @@ function keeperContact(p,b,d,sp){
   const incoming=b.team!==p.tm;
   if(!incoming&&b.last===p&&sp===0)return;
   const skill=p.skills.reflex,D=p.tm?DF[S.diff]:DF[1];
-  if(incoming&&sp>250){
-    const chance=cl(.86+(skill-70)*.004+(D.sv-.48)*.42-(sp-430)*.00055-Math.max(0,d-18)*.014,.18,.98);
-    if(Math.random()>chance){p.cd=.35;return}
-  }
+  // Reflexes affect control and reach. A physical hit always stops or redirects the shot.
+  const catchLimit=250+skill*1.65+(D.sv-.48)*100;
+  const parry=incoming&&sp>100&&(sp>catchLimit||d>25||p.cd>0);
   if(incoming&&b.onTarget){p.record.saves++;sfx.save()}
   touchBall(b,p);
-  if(incoming&&(sp>360+skill*1.7||d>26)){
+  if(parry){
     const dir=G.tm[p.tm].dir;
-    b.vx=dir*sp*.31;
-    b.vy=(b.y<p.y?-1:1)*sp*.44;
+    const side=Math.sign(b.y-p.y)||Math.sign(b.vy)||1;
+    const wide=cl(Math.abs(b.y-p.y)/30,0,1);
+    b.vx=dir*sp*(.48-.23*wide);
+    b.vy=side*sp*(.19+.39*wide);
     b.lock=.09;
     p.cd=.32
   }else{
+    // Keep a caught ball within distribution range.
+    b.x=p.x+G.tm[p.tm].dir*14;
+    b.y=p.y;
     b.vx=b.vy=0;
     b.lock=.32;
     p.cd=.18;
     p.tx=p.x;p.ty=p.y
   }
+  return true
 }
 function matchSheet(g,live){
   const host=$(live?'#liveSheet':'#finalSheet');
@@ -82,4 +87,170 @@ function matchSheet(g,live){
     host.append(table)
   });
   host.open=false
+}
+
+// Las coordenadas de los guantes se comparten entre dibujo, repetición y contacto.
+function keeperPoints(p){
+  const dir=G.tm[p.tm].dir;
+  return [-1,1].map(side=>({
+    x:p.x+dir*(10+(p.reach||0)),
+    y:p.y+side*13+(p.lean||0)
+  }))
+}
+function moveGloves(p,b,dt){
+  const dir=G.tm[p.tm].dir,forward=(b.x-p.x)*dir;
+  const incoming=!(p.reaction>0)&&b.team!==p.tm&&forward>0&&forward<175&&b.vx*dir<-65;
+  const time=incoming?Math.min(.28,forward/Math.abs(b.vx)):0;
+  const aim=b.y+b.vy*time-p.y;
+  const reflex=p.skills.reflex;
+  const blend=1-Math.exp(-dt*(9+reflex*.12));
+  const stretch=incoming?cl(1.3-forward/145,0,1):0;
+  p.reach=(p.reach||0)*(1-blend)+blend*stretch*(6+reflex*.07);
+  p.lean=(p.lean||0)*(1-blend)+blend*stretch*cl(aim*.7,-8-reflex*.09,8+reflex*.09)
+}
+// Primer contacto de dos círculos en movimiento durante el fotograma.
+function sweepTime(a,b,from,to,r){
+  const x=a.x-from.x,y=a.y-from.y,u=b.x-to.x-x,v=b.y-to.y-y;
+  const d=x*x+y*y-r*r;
+  if(d<=0)return 0;
+  const dot=x*u+y*v,s=u*u+v*v,disc=dot*dot-s*d;
+  if(dot>=0||disc<0||!s)return Infinity;
+  const t=d/(-dot+Math.sqrt(disc));
+  return t<=1?t:Infinity
+}
+function keeperHit(p,b,prev){
+  const before=p.beforeSave,gloves=keeperPoints(p);
+  let t=sweepTime(prev,b,before.body,p,R+7);
+  for(let i=0;i<2;i++)t=Math.min(t,sweepTime(prev,b,before.gloves[i],gloves[i],12));
+  if(!Number.isFinite(t))return null;
+  const x=prev.x+(b.x-prev.x)*t,y=prev.y+(b.y-prev.y)*t;
+  return x<0||x>W?null:{x,y}
+}
+function drawGloves(points,color){
+  ctx.save();
+  ctx.lineWidth=1.5;
+  ctx.strokeStyle='#12202b';
+  ctx.fillStyle=color;
+  for(const q of points){
+    ctx.beginPath();ctx.arc(q.x,q.y,5,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#12202b";ctx.fillRect(q.x-2.5,q.y-1,5,2);ctx.fillStyle=color
+  }
+  ctx.restore()
+}
+function bumpPlayers(a,b,d){
+  if(a.slT>0||b.slT>0||a.role==='G'||b.role==='G')return;
+  const nx=(b.x-a.x)/d,ny=(b.y-a.y)/d;
+  const speed=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+  if(speed<75||a.bump>0||b.bump>0)return;
+  const force=Math.min(4,speed*.016);
+  for(const p of [a,b]){
+    p.bump=.22;
+    p.pushX=nx*force*(p===a?-1:1);
+    p.pushY=ny*force*(p===a?-1:1)
+  }
+}
+function discPose(p){
+  const celebrating=G.mode==='goal'&&p.tm===G.scT;
+  const age=3.4-G.wait,star=p===G.sc;
+  const jump=celebrating?Math.abs(Math.sin(age*(star?8:7)+p.i))*(star?14:7):0;
+  const stride=Math.sin(p.ph||0)*Math.min(1,Math.hypot(p.vx,p.vy)/110);
+  const u=1-(p.strike||0)/.28,kick=u<1?Math.sin(u*Math.PI*2)*6*(1-u):0;
+  const push=Math.sin((p.bump||0)*Math.PI/.22);
+  const spin=cl(1-(p.boost||0)/.6,0,1);
+  const angle=p.fa+2*Math.PI*spin+(celebrating&&star?age*5:0);
+  const fixed=p.slT>0||p.role==='G';
+  return [fixed?p.x:p.x+kick*Math.cos(p.shotDir||0)+push*(p.pushX||0),
+    fixed?p.y:p.y+stride-jump+kick*Math.sin(p.shotDir||0)+push*(p.pushY||0),
+    fixed?p.fa:angle,jump]
+}
+function paintNets(g){
+  ctx.save();
+  for(const side of [-1,1]){
+    const origin=side===1?W:0;
+    const hit=g.netImpact;
+    const age=hit?g.motionTime-hit.time:2;
+    const wave=hit&&hit.side===side&&age<.75?hit.power*Math.sin(age*20)*Math.exp(-age*5):0;
+    const depth=y=>28+(wave?wave*Math.exp(-(((y-hit.y)/32)**2))*Math.min(1,(y-GY0)/12,(GY1-y)/12):0);
+    ctx.strokeStyle='#ffffffbc';ctx.lineWidth=1;ctx.beginPath();
+    for(let y=GY0;y<=GY1;y+=10){ctx.moveTo(origin,y);ctx.lineTo(origin+side*depth(y),y)}
+    for(let j=1;j<=4;j++){
+      ctx.moveTo(origin+side*j*7,GY0);
+      for(let y=GY0+5;y<=GY1;y+=5)ctx.lineTo(origin+side*depth(y)*j/4,y)
+    }
+    ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(origin+side*28,GY0);ctx.lineTo(origin,GY0);ctx.lineTo(origin,GY1);ctx.lineTo(origin+side*28,GY1);ctx.stroke()
+  }
+  ctx.restore()
+}
+
+// Guantes con contraste respecto al uniforme y al balón.
+function gloveColor(kit){
+  const palette=['#ff9a18','#25e8ef','#ff559c','#ffd633','#966aff'];
+  return palette.reduce((best,c)=>cd(c,kit)>cd(best,kit)?c:best)
+}
+function protectGoalKick(g){
+  const keeper=g.throw,dir=g.tm[keeper.tm].dir;
+  keeper.x=g.ball.x-dir*21;
+  keeper.y=g.ball.y;
+  keeper.vx=keeper.vy=0;
+  keeper.reach=keeper.lean=0;
+  // Keep other defenders clear of the keeper and the short passing lane.
+  for(const p of g.tm[keeper.tm].pl){
+    if(p===keeper||p===g.showMate)continue;
+    const dx=(p.x-g.ball.x)*dir,dy=p.y-g.ball.y;
+    if(dx<118&&Math.abs(dy)<115){
+      p.y=g.ball.y+(dy<0?-130:130);
+      p.vy=0
+    }
+  }
+  for(const p of g.tm[1-keeper.tm].pl){
+    // Same boundaries as the painted penalty area, with space for the whole disc.
+    const x=dir>0?p.x:W-p.x,dy=p.y-H/2;
+    if(x>=165+R||Math.abs(dy)>=201+R)continue;
+    if(165+R-x<=201+R-Math.abs(dy)){
+      p.x=dir>0?165+R:W-165-R;
+      p.vx=0
+    }else{
+      p.y=H/2+Math.sign(dy)*(201+R);
+      p.vy=0
+    }
+  }
+}
+function startGoalKick(g,keeper){
+  g.throw=keeper;
+  g.throwKind='goal';
+  g.ball.last=null;
+  keeper.slT=0;
+  if(!keeper.tm)g.ctrl=keeper;
+  const dir=g.tm[keeper.tm].dir;
+  const mates=g.tm[keeper.tm].pl.filter(q=>q!==keeper);
+  const receiver=mates.sort((a,b)=>dist(a,keeper)-dist(b,keeper))[0];
+  if(receiver){
+    g.showMate=receiver;
+    receiver.x=g.ball.x+dir*85;
+    receiver.y=H/2+(receiver.y<H/2?-95:95);
+    receiver.vx=receiver.vy=receiver.cd=0;
+    receiver.sx=receiver.tx=receiver.x;
+    receiver.sy=receiver.ty=receiver.y
+  }
+  protectGoalKick(g)
+}
+function releaseGoalKick(g,hint,long=false){
+  const p=g.throw,team=g.tm[p.tm],rivals=g.tm[1-p.tm].pl;
+  let best=-Infinity,mate=null;
+  for(const q of team.pl){
+    if(q===p||q.out)continue;
+    const d=dist(q,g.ball)||1;
+    const alignment=hint?((q.x-g.ball.x)*hint.x+(q.y-g.ball.y)*hint.y)/d:0;
+    const score=alignment*3-Math.abs(d-(long?365:125))/120
+      -(laneBlocked(g.ball,q.x,q.y,rivals)?2:0)+(q===g.showMate&&!hint&&!long?2:0);
+    if(score>best){best=score;mate=q}
+  }
+  if(!mate)return;
+  const d=dist(mate,g.ball),lead=Math.min(.42,d/600);
+  g.throw=g.throwKind=g.showMate=null;
+  g.throwT=0;
+  kickTo(p,mate.x+mate.vx*lead,mate.y+mate.vy*lead,Math.min(800,310+d*1.1),0);
+  if(!p.tm){g.ctrl=mate;g.msw=.6}
 }
