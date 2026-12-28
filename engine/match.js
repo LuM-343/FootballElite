@@ -448,43 +448,15 @@ function accel(p,tx,ty,dt,k) {
   p.x+=p.vx*dt;
   p.y+=p.vy*dt
 }
-let gpPrev={};
-function pollPad() {
-  const pads=typeof navigator!=='undefined'&&navigator.getGamepads?navigator.getGamepads():null,gp=pads&&[...pads].find(Boolean);
-  if(!gp)return null;
-  const btn=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),edge=(i,fn)=> {
-    const p=btn(i);
-    if(p&&!gpPrev[i])fn();
-    gpPrev[i]=p
-  };
-  if(G&&scr==='game') {
-    edge(9,()=> {
-      if(G.mode!=='ft'&&G.mode!=='pk') {
-        G.paused=!G.paused;$('#pause').classList.toggle('on',G.paused);if(G.paused)pauseUI()
-      }
-    });
-    if(!G.paused) {
-      edge(0,()=>act('pass'));
-      edge(1,()=>act('shoot'));
-      edge(2,()=>act('long'));
-      edge(3,()=>act('swap'));
-      edge(4,()=>act('slide'));
-      edge(5,()=>act('drib'))
-    }
-  }
-  return gp
-}
 const isRun=()=> {
-  const gp=pollPad();
-  return held[S.keys.run]||(S.keys.run.startsWith('Shift')&&(held.ShiftLeft||held.ShiftRight))||(gp&&gp.buttons[7]&&gp.buttons[7].pressed)
+  return held[S.keys.run]||(S.keys.run.startsWith('Shift')&&(held.ShiftLeft||held.ShiftRight))||controller.pad.run
 };
 const inDir=()=> {
   let dx=(held[S.keys.right]||held.ArrowRight?1:0)-(held[S.keys.left]||held.ArrowLeft?1:0),dy=(held[S.keys.down]||held.ArrowDown?1:0)-(held[S.keys.up]||held.ArrowUp?1:0);
-  const gp=pollPad();
-  if(gp&&!dx&&!dy) {
-    const ax=Math.abs(gp.axes[0]||0)>.25?gp.axes[0]:((gp.buttons[15]?.pressed?1:0)-(gp.buttons[14]?.pressed?1:0)),ay=Math.abs(gp.axes[1]||0)>.25?gp.axes[1]:((gp.buttons[13]?.pressed?1:0)-(gp.buttons[12]?.pressed?1:0));
-    dx=ax;
-    dy=ay
+  if(!dx&&!dy){
+    dx=controller.pad.x;dy=controller.pad.y;
+    const length=Math.hypot(dx,dy);
+    if(length)return {x:dx/length,y:dy/length,power:Math.min(1,length)}
   }
   const m=Math.hypot(dx,dy);
   return m?{x:dx/m,y:dy/m}:{x:0,y:0}
@@ -492,7 +464,7 @@ const inDir=()=> {
 function human(dt) {
   const p=G.ctrl,d=inDir();
   if((d.x||d.y)&&!(p.slT>0))p.fa=Math.atan2(d.y,d.x);
-  const ms=PS*(.79+p.skills.pace*.003)*(isRun()?1.22:1)*(p.boost>0?1.3:1)*(.7+.3*p.st);
+  const ms=PS*(d.power??1)*(.79+p.skills.pace*.003)*(isRun()?1.22:1)*(p.boost>0?1.3:1)*(.7+.3*p.st);
   accel(p,d.x*ms,d.y*ms,dt,9)
 }
 function act(n) {
@@ -549,7 +521,11 @@ function act(n) {
     const q=doPass(p,D,hint,n==='long');
     if(q)g.ctrl=q
   }
-  if(n==='shoot')doShoot(p,D,d.y?(d.y<0?GY0+14:GY1-14):null,.02+(100-p.skills.shot)*.0012)
+  if(n==='shoot'){
+    // A slight tilt while running straight should not lock the shot to a corner.
+    const aim=Math.abs(d.y)>.32?(d.y<0?GY0+14:GY1-14):null;
+    doShoot(p,D,aim,.02+(100-p.skills.shot)*.0012)
+  }
 }
 function contacts(dt,prev) {
   const g=G,b=g.ball,T=g.tm;
@@ -1197,7 +1173,9 @@ function results() {
   const ev=(g.ev||[]).map(e=>(e.c==2?'🟥':'🟨')+' '+e.n+' ('+g.tm[e.t].t.a+') '+e.m+"'").join(' · '),acc=(x,y)=>y?Math.round(x/y*100)+'%':'—';
   matchSheet(g,false);
   $('#rx').innerHTML=''+(a.shots||c.shots?'Puntería: '+a.t.a+' '+acc(a.sot,a.shots)+' · '+c.t.a+' '+acc(c.sot,c.shots)+'<br>':'')+(ev?'Tarjetas: '+ev+'<br>':'')+(g.half===3?'Resuelto en prórroga/penales':'');
-  show('res')
+  show('res');
+  $('#res').scrollTop=0;
+  $('#finalSheet').scrollLeft=0
 }
 $('#ra').onclick=()=>startMatch(...G.ids);
 $('#rc').onclick=()=> {
@@ -1659,7 +1637,7 @@ function draw() {
     ctx.fillStyle='#2ee66b';
     ctx.font='bold 12px sans-serif';
     ctx.textAlign='left';
-    ctx.fillText('↺ REPETICIÓN · Espacio saltar',24,31);
+    ctx.fillText(controller.active?'↺ REPETICIÓN · ✕ / A saltar':'↺ REPETICIÓN · Espacio saltar',24,31);
     return
   }
   for(const p of g.all) {
@@ -1786,7 +1764,7 @@ function draw() {
 }
 let last=performance.now();
 (function loop(n) {
-  const dt=Math.min(.033,(n-last)/1000)*S.speed;last=n;pollPad();if(G&&scr==='game') {
+  const dt=Math.min(.033,(n-last)/1000)*S.speed;last=n;controller.poll(n);if(G&&scr==='game') {
     if(!G.paused)step(dt);draw()
   }requestAnimationFrame(loop)
 })(last);

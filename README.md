@@ -60,7 +60,24 @@ Construye una dinastía a lo largo de **10 temporadas**:
 - **Tácticas:** Defensivo · Equilibrado · Ofensivo
 - **Duración:** 1 a 5 minutos
 - **Velocidad de juego:** Lenta · Normal · Rápida
-- **Controles:** Totalmente remapeables desde **Configuración**
+- **Teclado:** Teclas reasignables desde **Configuración**.
+
+### Mando
+
+Con la pestaña del juego activa, pulsa un botón para activar el mando. El borde amarillo indica la selección. Se usa la distribución estándar de la Gamepad API.
+
+| Acción | Xbox | PlayStation |
+|---|---|---|
+| Moverse o navegar | Stick izquierdo o cruceta | Stick izquierdo o cruceta |
+| Confirmar, pasar o saltar la repetición | A | ✕ |
+| Volver o disparar | B | ○ |
+| Pase largo | X | □ |
+| Cambiar de jugador o de lado al elegir clubes | Y | △ |
+| Barrida / regate | LB / RB | L1 / R1 |
+| Cambiar táctica / correr | LT / RT | L2 / R2 |
+| Comenzar, pausar o continuar | Menú | Options |
+
+En la selección de clubes, los botones superiores cambian de liga. En Configuración, arriba y abajo recorren los ajustes e izquierda y derecha cambian el valor. La escritura de nombres y las ventanas de archivos del sistema pueden requerir teclado o ratón.
 
 ---
 

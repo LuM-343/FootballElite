@@ -6,8 +6,8 @@ let depth=0;
 const canvas=new Proxy({measureText:t=>({width:t.length*6}),save(){depth++},restore(){assert(depth-->0)}},{
   get:(obj,key)=>obj[key]??((...args)=>{for(const v of args)if(typeof v==='number')assert(Number.isFinite(v),String(key))})
 });
-const noop=()=>{},el={getContext:()=>canvas,querySelector:()=>el,classList:{add:noop,remove:noop},style:{},replaceChildren:noop,append:noop,insertRow:()=>el,insertCell:()=>el,createCaption:()=>el};
-const document={querySelector:()=>el,querySelectorAll:()=>[],createElement:()=>el};
+const noop=()=>{},el={getContext:()=>canvas,querySelector:()=>el,classList:{add:noop,remove:noop},style:{},dataset:{},replaceChildren:noop,append:noop,insertRow:()=>el,insertCell:()=>el,createCaption:()=>el};
+const document={body:el,querySelector:s=>s.endsWith(".on")?null:el,querySelectorAll:()=>[],createElement:()=>el};
 const sfx=new Proxy({},{get:()=>noop});
 const S={mins:1,diff:1,speed:1,keys:{run:'Shift'},rep:1},TOUR=null;
 let seed=22;
@@ -15,9 +15,14 @@ const Math=Object.create(global.Math);
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const ainit=noop,chantStop=noop,checkChants=noop,show=noop,addEventListener=noop,kn=noop,crest=noop,teamName=(t,j)=>t.n+j;
 let lastTeam;
+let scr='game';
+const getComputedStyle=()=>({visibility:'visible'});
+let reads=0;
+const gamepad={index:0,axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+const navigator={getGamepads(){reads++;return [gamepad]}};
 const setTimeout=noop;
 const engine=read('engine/match.js').split('let last=performance.now()')[0];
-eval([read('data/clubs.js').split('const cd=')[0].replace('initTeamNames(T);','')+read('data/clubs.js').match(/const cd=.*;/)[0],read('engine/gameplay.js'),engine,`
+eval([read('data/clubs.js').split('const cd=')[0].replace('initTeamNames(T);','')+read('data/clubs.js').match(/const cd=.*;/)[0],read('engine/gameplay.js'),read('ui/gamepad.js'),engine,`
 sprite=buildBG=noop;
 makeFans=()=>[];
 bgPat=true;
@@ -131,6 +136,57 @@ for(let i=0;i<16;i++){
   goals+=G.tm[1].score;
 }
 console.log({matches:16,shots,goals,saves});
-assert(shots>0&&saves>0)
+assert(shots>0&&saves>0);
+startMatch(0,1);
+G.mode='play';
+const controlled=G.ctrl;
+gamepad.axes[0]=.6;
+gamepad.buttons[4].pressed=true;
+for(let f=0;f<120;f++){
+  controller.poll(f*16);
+  inDir();isRun();
+  if(!f)assert(controlled.slT>0);else assert.equal(controlled.slT,0);
+  controlled.slT=controlled.slC=0
+}
+assert.equal(reads,120);
+assert.equal(controller.pad.x>0&&controller.pad.x<.6,true);
+assert(!G.paused);
+gamepad.buttons[4].pressed=false;
+gamepad.axes[0]=.1;
+controller.poll(2000);
+assert.equal(controller.pad.x,0);
+gamepad.buttons[4].pressed=true;
+controller.poll(2016);
+assert(controlled.slT>0);
+for(const i of [0,1,2,3,5,6]){
+  gamepad.buttons[i].pressed=true;
+  controller.poll(2100+i*16)
+}
+assert.equal(reads,128);
+gamepad.buttons.forEach(b=>b.pressed=false);
+G.mode='rep';G.concede=1;
+controller.poll(2300);
+gamepad.buttons[0].pressed=true;
+controller.poll(2316);
+assert.equal(G.mode,'kick');
+gamepad.buttons[0].pressed=false;
+scr='res';
+const sheet={open:false,scrollLeft:0};
+const summary={...el,isConnected:true,getClientRects:()=>[1],scrollIntoView:noop,
+  matches:s=>s.includes('summary'),click(){sheet.open=!sheet.open}};
+const result={id:'res',scrollTop:0,clientHeight:600,querySelectorAll:()=>[summary]};
+document.querySelector=s=>({'.scr.on':result,'#pad-help':el,'#finalSheet':sheet,'#finalSheet summary':summary}[s]);
+let now=2400;controller.poll(now);
+function tap(i){
+  gamepad.buttons[i].pressed=true;controller.poll(now+=400);
+  gamepad.buttons[i].pressed=false;controller.poll(now+=16)
+}
+tap(0);assert(sheet.open);
+tap(13);assert(result.scrollTop>0);
+tap(15);assert(sheet.scrollLeft>0);
+tap(12);assert.equal(result.scrollTop,0);
+gamepad.axes[3]=1;controller.poll(now+=16);assert(result.scrollTop>0);
+tap(1);assert(!sheet.open);
+console.log('Gamepad: OK')
 }
 `].join('\n'));
