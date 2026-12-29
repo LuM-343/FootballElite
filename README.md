@@ -2,6 +2,10 @@
 
 # ⚽ FOOTBALL ELITE
 
+**⏸️ Pausa temporal del desarrollo**
+
+Por un tiempo no habrá nuevas actualizaciones. Football Elite seguirá disponible para jugar en la versión **2.3 — Career Plus (fase 1)**. ¡Gracias por jugar y apoyar el proyecto!
+
 **Juego de fútbol 2D en el navegador con 400 clubes, torneos de hasta 32 equipos y un Modo Carrera de 10 temporadas.**
 
 [![HTML5](https://img.shields.io/badge/HTML5-Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
