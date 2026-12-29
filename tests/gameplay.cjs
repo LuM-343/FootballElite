@@ -153,6 +153,20 @@ for(const fps of [30,60])for(const side of [-1,1]){
   assert.equal(G.mode,'goal');
   while(G.mode==='goal')step(dt);
   assert.equal(G.mode,'rep');
+  const [first,secondFrame]=G.rep;
+  G.rept=(secondFrame.motionTime-first.motionTime)/2;
+  const middle=replayFrame(G);
+  assert(Math.abs(middle.bx-(first.bx+secondFrame.bx)/2)<1e-6);
+  assert.deepEqual(middle.p.map(p=>p[5]),G.all.map(p=>p.n));
+  const outlines=[],numbers=[];
+  canvas.strokeText=n=>outlines.push(n);
+  canvas.fillText=n=>numbers.push(n);
+  draw();
+  delete canvas.strokeText;
+  delete canvas.fillText;
+  assert.deepEqual(outlines,G.all.map(p=>p.n));
+  assert.deepEqual(numbers.slice(0,outlines.length),outlines);
+  G.rept=0;
   assert(G.rep.some(f=>f.motionTime===crossing&&(f.bx-line)*side>0));
   assert(G.rep.some(f=>f.netImpact?.side===side));
   const tail=G.rep.at(-1).motionTime-crossing;
@@ -160,7 +174,7 @@ for(const fps of [30,60])for(const side of [-1,1]){
   let lastFrame;
   while(G.mode==='rep'){
     lastFrame=G.rep[G.repi];
-    draw();step(dt)
+    draw();step(1/60)
   }
   assert.equal(lastFrame.motionTime-crossing,tail);
   assert.equal(G.mode,'kick')

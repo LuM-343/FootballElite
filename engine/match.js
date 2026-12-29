@@ -669,7 +669,39 @@ function freekick(ti,x,y) {
   msg('Tiro libre · '+T.t.a)
 }
 const CELEBRATION_SECONDS=3.4;
-const REPLAY_INTERVAL=.04;
+const REPLAY_INTERVAL=1/60,REPLAY_SPEED=.70;
+function drawNumber(n,x,y){
+  ctx.font='bold 9px sans-serif';
+  ctx.textAlign='center';
+  ctx.lineWidth=2.5;
+  ctx.strokeStyle='#101722';
+  ctx.strokeText(n,x,y+3);
+  ctx.fillStyle='#fff';
+  ctx.fillText(n,x,y+3)
+}
+
+// Sample at display time, without modifying the recorded poses or live physics.
+function replayFrame(g){
+  const a=g.rep[g.repi],b=g.rep[g.repi+1];
+  if(!b)return a;
+  const motionTime=g.rep[0].motionTime+g.rept;
+  const t=cl((motionTime-a.motionTime)/(b.motionTime-a.motionTime||1),0,1);
+  if(!t)return a;
+  const mix=(x,y)=>x+(y-x)*t;
+  // Restarts and substitutions can teleport a player or the ball.
+  if(b.motionTime-a.motionTime>.1||Math.hypot(a.bx-b.bx,a.by-b.by)>85)return a;
+  const p=a.p.map((pose,i)=>{
+    const [x,y,angle,team,role,n,slide,gloves,jump,slot]=pose,q=b.p[i];
+    if(!q||team!==q[3]||slot!==q[9]||n!==q[5]||Math.hypot(x-q[0],y-q[1])>42)return pose;
+    const delta=q[2]-angle;
+    const facing=angle+t*Math.atan2(Math.sin(delta),Math.cos(delta));
+    const hands=gloves&&q[7]?gloves.map((v,j)=>({
+      x:mix(v.x,q[7][j].x),y:mix(v.y,q[7][j].y)
+    })):gloves;
+    return [mix(x,q[0]),mix(y,q[1]),facing,team,role,n,slide,hands,mix(jump,q[8]),slot]
+  });
+  return {motionTime,netImpact:a.netImpact,bx:mix(a.bx,b.bx),by:mix(a.by,b.by),p}
+}
 function captureReplay(g,frames,force=false){
   const last=frames[frames.length-1];
   if(last&&!force&&g.motionTime-last.motionTime<REPLAY_INTERVAL-1e-6)return;
@@ -678,7 +710,7 @@ function captureReplay(g,frames,force=false){
     bx:g.ball.x,by:g.ball.y,
     p:g.all.map(q=>{
       const [x,y,a,jump]=discPose(q);
-      return [x,y,a,q.tm,q.role,q.n,q.slT>0?1:0,q.role==='G'?keeperPoints(q):null,jump]
+      return [x,y,a,q.tm,q.role,q.n,q.slT>0?1:0,q.role==='G'?keeperPoints(q):null,jump,q.i]
     })
   })
 }
@@ -897,7 +929,7 @@ function step(dt) {
     return
   }
   if(m==='rep') {
-    g.rept=(g.rept||0)+dt*.85;
+    g.rept=(g.rept||0)+dt*REPLAY_SPEED;
     const time=(g.rep?.[0]?.motionTime||0)+g.rept;
     while(g.rep?.[g.repi+1]?.motionTime<=time)g.repi++;
     if(!g.rep||time>=g.rep[g.rep.length-1].motionTime+REPLAY_INTERVAL) {
@@ -1122,13 +1154,13 @@ function step(dt) {
     }
   }
   if(g.throwKind==="goal"){protectGoalKick(g);return}
-  if(!g.train&&S.rep!==0){
-    captureReplay(g,g.rec);
-    while(g.rec.length&&g.motionTime-g.rec[0].motionTime>2.6)g.rec.shift()
-  }
   const prev={x:b.x,y:b.y};
   ballMove(dt);
   contacts(dt,prev);
+  if(!g.train&&S.rep!==0){
+    if(b.x>=0&&b.x<=W)captureReplay(g,g.rec);
+    while(g.rec.length&&g.motionTime-g.rec[0].motionTime>2.6)g.rec.shift()
+  }
   bounds();
   if(g.mode!=='play')return;
   if(g.half===1&&g.t>=g.L*30) {
@@ -1548,7 +1580,8 @@ function draw() {
   ctx.fillStyle=bgPat;
   ctx.fillRect((0-ox)/s-2,(0-oy)/s-2,w/s+4,h/s+4);
   ctx.drawImage(bg,-BM,-BM);
-  paintNets(G.mode==='rep'&&G.rep?G.rep[G.repi]:G);
+  const replay=G.mode==='rep'&&G.rep?replayFrame(G):null;
+  paintNets(replay||G);
   drawBench();
   const g=G,b=g.ball,tt=performance.now()/1000,ch=(g.cheerUntil||0)>tt?1:0,vx0=(0-ox)/s-16,vx1=(w-ox)/s+16,vy0=(0-oy)/s-16,vy1=(h-oy)/s+16;
   for(const f of g.fans) {
@@ -1601,7 +1634,7 @@ function draw() {
     ctx.fill()
   }
   if(g.mode==='rep'&&g.rep) {
-    const rf=g.rep[Math.min(g.repi||0,g.rep.length-1)];
+    const rf=replay;
     if(rf&&rf.p) {
       for(const[px,py,pfa,ptm,prole,pn,psl,gloves,jump]of rf.p) {
         ctx.fillStyle='rgba(0,0,0,.3)';
@@ -1616,11 +1649,8 @@ function draw() {
           ctx.scale(1.35,.7);
           ctx.drawImage(g.tm[ptm].sp[prole==='G'?1:0],-SPH,-SPH);
           ctx.restore()
-        }else ctx.drawImage(g.tm[ptm].sp[prole==='G'?1:0],Math.round(px)-SPH,Math.round(py)-SPH);
-        ctx.font='bold 9px sans-serif';
-        ctx.textAlign='center';
-        ctx.fillStyle='#fff';
-        ctx.fillText(pn,px,py+3);
+        }else ctx.drawImage(g.tm[ptm].sp[prole==='G'?1:0],px-SPH,py-SPH);
+        drawNumber(pn,px,py);
         ctx.fillStyle='#f0c9a0';
         ctx.beginPath();
         ctx.arc(px+Math.cos(pfa)*8,py+Math.sin(pfa)*8,3.5,0,7);
@@ -1668,13 +1698,7 @@ function draw() {
       ctx.drawImage(g.tm[p.tm].sp[p.role==='G'?1:0],-SPH,-SPH);
       ctx.restore()
     }else ctx.drawImage(g.tm[p.tm].sp[p.role==='G'?1:0],p.x-SPH,p.y-SPH);
-    ctx.font='bold 9px sans-serif';
-    ctx.textAlign='center';
-    ctx.lineWidth=2;
-    ctx.strokeStyle='#000b';
-    ctx.strokeText(p.n,p.x,p.y+3);
-    ctx.fillStyle='#fff';
-    ctx.fillText(p.n,p.x,p.y+3);
+    drawNumber(p.n,p.x,p.y);
     if(p.yc) {
       ctx.fillStyle='#fd0';
       ctx.fillRect(p.x+10,p.y-17,4,6)
@@ -1775,7 +1799,7 @@ function draw() {
 }
 let last=performance.now();
 (function loop(n) {
-  const dt=Math.min(.033,(n-last)/1000)*S.speed;last=n;controller.poll(n);if(G&&scr==='game') {
+  const dt=Math.min(.033,(n-last)/1000)*(G?.mode==='rep'?1:S.speed);last=n;controller.poll(n);if(G&&scr==='game') {
     if(!G.paused)step(dt);draw()
   }requestAnimationFrame(loop)
 })(last);
