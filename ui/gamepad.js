@@ -97,7 +97,6 @@ const controller=(()=>{
     if(root.classList.contains('fe-dialog-ov')){rb=null;closeExtOv(root);return}
     if(root.id==='pause'){
       if($('#subp').style.display!=='none'){$('#psb').click();mark($('#psb'));return}
-      if($('#liveSheet').open){$('#liveSheet').open=false;return}
       $('#pc').click();return
     }
     const selector={car:'#cx',res:'#rn,[data-go="title"]',modes:'[data-go="title"]',clubs:'[data-go="modes"]',cstart:'[data-go="modes"]',brk:'[data-go="title"]'}[root.id];

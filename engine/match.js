@@ -115,7 +115,7 @@ function startMatch(u,r,train=0) {
   checkChants(g,true)
 }
 function kickoff(ti) {
-  G.ball.passFrom=null;G.ball.onTarget=false;
+  G.ball.assist=null;G.ball.passFrom=null;G.ball.onTarget=false;
   const g=G,b=g.ball;
   g.tm.forEach(T=> {
     const mg=T.dir>0?0:W;T.pl.forEach(p=> {
@@ -609,7 +609,7 @@ function ballMove(dt,net) {
 }
 const rf=(v,lo,hi)=>v<lo?cl(2*lo-v,lo,hi):v>hi?cl(2*hi-v,lo,hi):v;
 function restart(ti,x,y,gk,sidel,corner) {
-  G.ball.passFrom=null;G.ball.onTarget=false;
+  G.ball.assist=null;G.ball.passFrom=null;G.ball.onTarget=false;
   const g=G,b=g.ball,Tm=g.tm[ti],tk=gk?Tm.pl[0]:Tm.pl.slice(1).sort((a,c)=>dist(a,{x,y})-dist(c,{x,y}))[0];
   if(!gk) {
     x=cl(x,18,W-18);
@@ -655,7 +655,7 @@ function restart(ti,x,y,gk,sidel,corner) {
   return tk
 }
 function freekick(ti,x,y) {
-  G.ball.passFrom=null;G.ball.onTarget=false;
+  G.ball.assist=null;G.ball.passFrom=null;G.ball.onTarget=false;
   const g=G,tk=restart(ti,x,y),T=g.tm[ti],O=g.tm[1-ti],og=T.dir>0?W:0,b=g.ball,dg=Math.hypot(og-b.x,H/2-b.y);
   if(dg<420&&dg>120) {
     const a=Math.atan2(H/2-b.y,og-b.x);
@@ -731,6 +731,7 @@ function goal(ti) {
   g.goals.push({t:ti,m:minute(),n:sc?sc.n:null,nm:sc?sc.nm:null,pid:sc?sc.pid||null:null});
   if(sc) {
     sc.record.goals++;
+    if(g.ball.assist?.to===sc.record)g.ball.assist.from.assists=(g.ball.assist.from.assists||0)+1;
   }
   g.sc=sc;
   g.scT=ti;
@@ -791,6 +792,7 @@ function msg(t) {
 }
 function expel(p) {
   const g=G,T=g.tm[p.tm];
+  p.record.end=g.t;
   T.pl=T.pl.filter(q=>q!==p);
   g.all=g.all.filter(q=>q!==p);
   if(g.ctrl===p)g.ctrl=T.pl.filter(q=>q.role!=='G').sort((a,c)=>dist(a,g.ball)-dist(c,g.ball))[0]||T.pl[0]
@@ -818,7 +820,7 @@ function foul(p,v) {
   }else freekick(1-p.tm,v.x,v.y)
 }
 function penalty(ti) {
-  G.ball.passFrom=null;G.ball.onTarget=false;
+  G.ball.assist=null;G.ball.passFrom=null;G.ball.onTarget=false;
   const g=G,T=g.tm[ti],O=g.tm[1-ti],og=T.dir>0?W:0,d=T.dir,b=g.ball,tk=T.pl.find(p=>p.role==='F')||T.pl[1],gk=O.pl[0];
   Object.assign(b,{x:og-d*110,y:H/2,vx:0,vy:0,team:ti,lock:0,last:null});
   tk.x=b.x-d*26;
@@ -1003,6 +1005,7 @@ function step(dt) {
     p.slT-=dt;
     p.slC-=dt;
     p.ent-=dt;
+    if(g.career&&sv>PS*1.05)p.record.effort=(p.record.effort||0)+4*dt/(g.L*60);
     p.st=cl(p.st-(sv>PS*1.05?dt*.02:sv>40?dt*.004:-dt*.03),0,1)
   }
   b.lock-=dt;
@@ -1214,7 +1217,7 @@ function results() {
   $('#rn').style.display=TOUR||cr?'':'none';
   $('#rn').textContent=cr?'Volver al centro de gestión':'Continuar torneo';
   const ev=(g.ev||[]).map(e=>(e.c==2?'🟥':'🟨')+' '+e.n+' ('+g.tm[e.t].t.a+') '+e.m+"'").join(' · '),acc=(x,y)=>y?Math.round(x/y*100)+'%':'—';
-  matchSheet(g,false);
+  matchSheet(g);
   $('#rx').innerHTML=''+(a.shots||c.shots?'Puntería: '+a.t.a+' '+acc(a.sot,a.shots)+' · '+c.t.a+' '+acc(c.sot,c.shots)+'<br>':'')+(ev?'Tarjetas: '+ev+'<br>':'')+(g.half===3?'Resuelto en prórroga/penales':'');
   show('res');
   $('#res').scrollTop=0;
@@ -1251,7 +1254,6 @@ function pauseUI() {
   const T=G.tm[0];
   $('#pf').value=G.fm0;
   $('#ptac').value=G.tac0??1;
-  matchSheet(G,true);
   subOut=subIn=null;
   $('#subp').style.display='none';
   $('#psb').textContent='Sustituciones ('+T.subs+'/3)';
@@ -1294,11 +1296,12 @@ $('#subp').onclick=e=> {
     p.n=b.n;
     if(b.pid) {
       p.pid=b.pid;
-      if(G.career)(G.career.subs=G.career.subs||[]).push(b.pid)
     }
+    p.record.end=G.t;
     G.records.push(matchProfile(p,T.t,b));
+    p.record.start=G.t;
     p.sub=1;
-    p.st=1;
+    p.st=b.st??1;
     p.yc=0;
     T.subs++;
     msg('Cambio: entra '+p.nm+' por '+old);
@@ -1374,7 +1377,7 @@ function startTrain(k) {
   trSet()
 }
 function trSet() {
-  G.ball.passFrom=null;G.ball.onTarget=false;
+  G.ball.assist=null;G.ball.passFrom=null;G.ball.onTarget=false;
   const g=G,b=g.ball,t=g.tm[0].pl[1],gk=g.tm[1].pl[0];
   g.tr.t=g.tr.idle=g.tr.kicked=g.tr.wt=0;
   g.pen=0;

@@ -2321,13 +2321,27 @@ img.crest {
 
 .lu {
   display: grid;
-  grid-template-columns: minmax(240px, 340px) 1fr;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
   gap: 20px;
   width: 100%;
-  align-items: stretch;
+  align-items: start;
+}
+
+.lu > * {
+  min-width: 0;
+}
+
+.lu .tb td:nth-child(n+2):nth-child(-n+5),
+.lu .tb td:last-child {
+  text-align: right;
+}
+
+.lu .tb td:nth-child(6) {
+  text-align: center;
 }
 
 .pitch {
+  width: 100%;
   aspect-ratio: 3 / 4;
   background: var(--pitch-turf);
   border: 2px solid var(--pitch-line);

@@ -1,4 +1,4 @@
-/* Football Elite 2.2 · Match profiles are derived, never written to career saves. */
+/* Football Elite 2.3 · Match profiles are derived, never written to career saves. */
 function matchProfile(p,club,source={}) {
   const base=source.ovr??({G:club.de,D:club.de,M:club.mi,F:club.at}[p.role]);
   let seed=17;
@@ -12,14 +12,17 @@ function matchProfile(p,club,source={}) {
     return cl(Math.round(base+delta+(seed%17)-8),25,99)
   });
   p.skills={pace,shot,pass,control,defense,reflex};
-  p.record={tm:p.tm,nm:p.nm,skills:p.skills,goals:0,shots:0,target:0,passes:0,completed:0,saves:0,recoveries:0};
+  p.record={pid:p.pid,start:0,tm:p.tm,nm:p.nm,skills:p.skills,goals:0,shots:0,target:0,passes:0,completed:0,saves:0,recoveries:0};
   return p.record
 }
 function initProfiles(g){
   g.records=g.all.map(p=>matchProfile(p,g.tm[p.tm].t,p))
 }
 function touchBall(b,p){
-  if(b.passFrom && b.passFrom!==p.record && b.passFrom.tm===p.tm)b.passFrom.completed++;
+  if(b.passFrom && b.passFrom!==p.record && b.passFrom.tm===p.tm){
+    b.passFrom.completed++;
+    b.assist={from:b.passFrom,to:p.record}
+  }else if(b.assist?.to!==p.record)b.assist=null;
   if(b.last && b.team!==p.tm && p.role!=='G')p.record.recoveries++;
   b.passFrom=null;
   b.onTarget=false;
@@ -61,15 +64,14 @@ function keeperContact(p,b,d,sp){
   }
   return true
 }
-function matchSheet(g,live){
-  const host=$(live?'#liveSheet':'#finalSheet');
+function matchSheet(g){
+  const host=$('#finalSheet');
   host.replaceChildren();
-  const headers=live?['Jugador','Ritmo','Tiro','Pase','Control','Defensa','Reflejos']:
-    ['Jugador','Goles','Tiros','A puerta','Pases buenos / total','Recup.','Paradas','Nota'];
+  const headers=['Jugador','Goles','Tiros','A puerta','Pases buenos / total','Recup.','Paradas','Nota'];
   const grade=r=>cl(6+r.goals*1.2+r.target*.18+r.completed*.08+r.recoveries*.15+r.saves*.45-(r.passes-r.completed)*.08,1,10);
   const best=g.records.reduce((a,b)=>grade(a)>=grade(b)?a:b);
   const summary=document.createElement('summary');
-  summary.textContent=live?'Atributos de los equipos':'Estadísticas individuales'+(grade(best)>6?' · MVP '+best.nm+' ('+grade(best).toFixed(1)+')':'');
+  summary.textContent='Estadísticas individuales'+(grade(best)>6?' · MVP '+best.nm+' ('+grade(best).toFixed(1)+')':'');
   host.append(summary);
   g.tm.forEach((team,i)=>{
     const table=document.createElement('table');
@@ -79,10 +81,8 @@ function matchSheet(g,live){
       values.forEach(v=>tr.insertCell().textContent=v)
     };
     row(headers);
-    for(const r of live?team.pl.map(p=>p.record):g.records.filter(r=>r.tm===i)){
-      const s=r.skills;
-      row(live?[r.nm,s.pace,s.shot,s.pass,s.control,s.defense,s.reflex]:
-        [r.nm,r.goals,r.shots,r.target,r.completed+' / '+r.passes,r.recoveries,r.saves,grade(r).toFixed(1)])
+    for(const r of g.records.filter(r=>r.tm===i)){
+      row([r.nm,r.goals,r.shots,r.target,r.completed+' / '+r.passes,r.recoveries,r.saves,grade(r).toFixed(1)])
     }
     host.append(table)
   });
